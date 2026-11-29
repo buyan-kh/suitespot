@@ -255,6 +255,15 @@ def quote_change(
         if changed
         else current.total
     )
+    # Carry the points discount across the reprice, exactly as
+    # modification.modify_reservation does. Without this the quote overstates
+    # the new total by the discount: modify re-applies it but the preview did
+    # not, so the guest is shown one number and charged a lower one.
+    if changed and discount > 0:
+        proposed_total = money(
+            max(Decimal("0.00"), proposed_total - discount)
+        )
+
     proposed = Stay(room.id, new_in, new_out, new_guests, proposed_total)
 
     paid = _amount_paid(db, reservation.id)
