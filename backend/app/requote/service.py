@@ -176,14 +176,13 @@ def quote_change(
             "num_guests", f"This room sleeps at most {room.max_guests} guests."
         )
 
-    if _overlaps_another_stay(
-        db, room_id=room.id, check_in=new_in, check_out=new_out, skip_id=reservation.id,
-        now=now,
-    ):
-        raise RoomUnavailable(
-            "room_id", "This room is not available for those dates."
-        )
-
+    # Check order below must match app.services.modification, which checks the
+    # guest-level overlap BEFORE room availability. The quote exists to predict
+    # exactly what modify will do, so a request that trips both conditions has
+    # to produce the same error from each. These two ran in opposite orders, so
+    # a change that was both into a full room AND overlapping another hotel got
+    # RoomUnavailable from the quote and OverlappingStay from modify.
+    #
     # US2.4: a guest cannot hold stays at different hotels on overlapping nights.
     # Expired pending holds don't count (modify releases them first; quote stays read-only).
     conflict = find_overlapping_stay(
@@ -197,6 +196,14 @@ def quote_change(
     )
     if conflict is not None:
         raise OverlappingStay(conflict)
+
+    if _overlaps_another_stay(
+        db, room_id=room.id, check_in=new_in, check_out=new_out, skip_id=reservation.id,
+        now=now,
+    ):
+        raise RoomUnavailable(
+            "room_id", "This room is not available for those dates."
+        )
 
     current = Stay(
         room_id=reservation.room_id,

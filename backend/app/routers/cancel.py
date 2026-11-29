@@ -2,6 +2,8 @@
 US7.1, task 7.1.4 — reverse points on cancellation.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -16,6 +18,8 @@ from app.services.cancellation import (
     cancel_reservation,
 )
 from app.services.points import reverse_points
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
@@ -55,11 +59,18 @@ def cancel(
             if rev is not None:
                 db.commit()
         except Exception:
-            # Points reversal is a loyalty perk, not a cancellation blocker.
-            # Roll back so the session is clean — without this the session may
-            # be in a failed-transaction state and any ORM access afterward
-            # (including returning the CancelResponse) would raise an error.
+            # Points reversal is a loyalty perk, not a cancellation blocker:
+            # the booking is already cancelled, so we never fail the request.
+            # Roll back so the session is clean — otherwise it stays in a
+            # failed transaction and returning the response raises.
             db.rollback()
-            pass
+            # Log it. cancel_reservation has already committed, so a failure
+            # here means points stay spent on a cancelled booking with no
+            # record. This log is the only trace that the guest is owed them.
+            logger.exception(
+                "Reservation %s was cancelled but reversing its loyalty "
+                "points failed. The guest may still be owed those points.",
+                reservation_id,
+            )
 
     return result

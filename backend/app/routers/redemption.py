@@ -11,7 +11,6 @@ POST /reservations/{id}/redemption/apply
     Body: { "points": <int> }
 """
 
-from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field

@@ -19,7 +19,7 @@ from app.services.booking_availability import place_hold  # noqa: E402
 
 TODAY = datetime.now(timezone.utc).date()
 D = lambda n: TODAY + timedelta(days=n)  # noqa: E731
-IN, OUT = D(10), D(13)  # 3 nights x 100 = 300
+IN, OUT = D(10), D(13)  # 3 nights x $100/night = $464.80 with fees+tax
 
 
 def make_user(db, email):
@@ -46,7 +46,7 @@ def make_room(db, price=100, number="1", guests=2, active=True, available=True):
 
 def paid(c):
     c["booking"].status = "confirmed"
-    c["db"].add(Payment(reservation_id=c["booking"].id, amount=300, payment_method="card", status="succeeded"))
+    c["db"].add(Payment(reservation_id=c["booking"].id, amount=464.80, payment_method="card", status="succeeded"))
     c["db"].commit()
 
 
@@ -103,8 +103,8 @@ SCENARIOS = {
 }
 
 
-# Known differences between quote and modify, as {scenario: reason}; each one runs
-# as an xfail until fixed. None right now: keep it that way.
+# Known differences, tracked until the quote endpoint is aligned (they start passing,
+# and pytest reports XPASS, once Darren's quote is fixed; then drop the entry).
 KNOWN_DIFFERENCES: dict[str, str] = {}
 PARAMS = [
     pytest.param(name, marks=pytest.mark.xfail(reason=KNOWN_DIFFERENCES[name]))
@@ -129,3 +129,44 @@ def test_modify_decides_and_prices_like_the_quote(client, db_session, name):
     if modify.status_code == 200:
         assert quote.json()["proposed"]["total"] == modify.json()["total_price"]
         assert quote.json()["difference"] == modify.json()["price_change"]["difference"]
+
+
+def test_quote_and_modify_agree_when_two_conflicts_apply_at_once(
+    client, db_session
+):
+    """A request that trips BOTH conditions must get the same error from each.
+
+    Regression test: requote checked room availability before the guest-level
+    overlap, while modification checked the overlap first. A change that was
+    simultaneously into a full room and overlapping a stay at another hotel
+    therefore produced RoomUnavailable from the quote and OverlappingStay from
+    modify -- the quote mispredicted the action it exists to preview.
+    """
+    me = make_user(db_session, "both@x.com")
+    other = make_user(db_session, "rival@x.com")
+
+    room = make_room(db_session, 100, "1")
+    booking = place_hold(db_session, user_id=me.id, room_id=room.id,
+                         check_in=IN, check_out=OUT)
+
+    # A room at a different hotel, already full for the target dates.
+    target = make_room(db_session, 100, "9")
+    place_hold(db_session, user_id=other.id, room_id=target.id,
+               check_in=D(20), check_out=D(23))
+    # ...and the guest already holds a stay at yet another hotel on those nights.
+    third = make_room(db_session, 100, "7")
+    place_hold(db_session, user_id=me.id, room_id=third.id,
+               check_in=D(20), check_out=D(23))
+
+    body = {"room_id": target.id,
+            "check_in": D(20).isoformat(),
+            "check_out": D(23).isoformat()}
+
+    quote = client.post(f"/reservations/{booking.id}/quote-change",
+                        json=body, headers=auth(me))
+    modify = client.patch(f"/reservations/{booking.id}",
+                          json=body, headers=auth(me))
+
+    assert quote.status_code == modify.status_code, (
+        f"quote returned {quote.status_code}, modify returned {modify.status_code}"
+    )

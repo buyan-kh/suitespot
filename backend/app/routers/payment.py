@@ -12,6 +12,8 @@ provider directly, gets a transaction_id back, and then POSTs it here to
 finalise the booking.  Real-money integration (3.1.7) lives in a separate task.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -28,6 +30,8 @@ from app.services.booking_confirmation import (
     ReservationNotFound,
     confirm_booking,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reservations", tags=["payment"])
 
@@ -97,12 +101,19 @@ def confirm_payment(
             earn_points(db, reservation=res)
             db.commit()
         except Exception:
-            # Points are a loyalty perk, not a payment blocker.
-            # Roll back so the session is clean for the response — without this
-            # the session may be in a failed-transaction state and any subsequent
-            # ORM access (e.g. reading res.id below) would raise an error.
+            # Points are a loyalty perk, not a payment blocker: the charge has
+            # already gone through, so we never fail the request over this.
+            # Roll back so the session is clean for the response — otherwise it
+            # stays in a failed transaction and reading res.id below raises.
             db.rollback()
-            pass
+            # Log it. confirm_booking has already committed, so a failure here
+            # means the guest is silently short those points with no record
+            # anywhere. This log is the only trace that they are owed.
+            logger.exception(
+                "Reservation %s was confirmed but awarding loyalty points "
+                "failed. The guest is owed %s points.",
+                res.id, res.total_price,
+            )
 
     return {
         "reservation_id": res.id,
