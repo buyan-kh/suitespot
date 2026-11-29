@@ -2,8 +2,12 @@
 
 GET /users/me/points
   Returns the authenticated user's current loyalty-points balance.
-  Balance is the sum of all PointsLedger delta rows for the user (never
-  negative — capped at zero by get_balance).
+  Balance is the sum of all PointsLedger delta rows for the user.
+
+  Note: the balance is the real total and CAN be negative — e.g. when points
+  were redeemed against a booking that was later cancelled, the reversal can
+  exceed what was earned.  The frontend should display the real value (or
+  clamp it for display only); do not assume >= 0.
 """
 
 from fastapi import APIRouter, Depends
@@ -24,7 +28,7 @@ def my_points_balance(
 ):
     """Return the calling user's current loyalty-points balance.
 
-    - **200** — `{"points": <int>}` — balance (>= 0).
+    - **200** — `{"points": <int>}` — the real balance; may be negative.
     - **401** — not authenticated.
     """
     balance = get_balance(db, user_id=user.id)
