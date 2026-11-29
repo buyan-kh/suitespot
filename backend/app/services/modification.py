@@ -34,7 +34,7 @@ from app.services.booking_availability import (
     RoomUnavailable,
     release_expired_holds,
 )
-from app.services.pricing import full_stay_total, money, stay_total
+from app.services.pricing import full_stay_total, money
 from app.services.stay_overlap import find_overlapping_stay
 
 MODIFIABLE_STATUSES = ("pending", "confirmed")

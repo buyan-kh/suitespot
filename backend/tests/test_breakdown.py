@@ -54,7 +54,7 @@ def test_breakdown_structure(client, db_session):
     ).scalar_one()
     res = _make_reservation(
         db_session, user.id, room.id,
-        date(2025, 6, 1), date(2025, 6, 4), 300.00
+        date(2025, 6, 1), date(2025, 6, 4), 464.80
     )
     r = client.get(
         f"/reservations/{res.id}/breakdown",
@@ -81,7 +81,7 @@ def test_breakdown_math(client, db_session):
     ).scalar_one()
     res = _make_reservation(
         db_session, user.id, room.id,
-        date(2025, 7, 1), date(2025, 7, 4), 300.00
+        date(2025, 7, 1), date(2025, 7, 4), 464.80
     )
     r = client.get(
         f"/reservations/{res.id}/breakdown",
@@ -110,7 +110,7 @@ def test_breakdown_404_other_user(client, db_session):
     ).scalar_one()
     res = _make_reservation(
         db_session, owner.id, room.id,
-        date(2025, 8, 1), date(2025, 8, 3), 200.00
+        date(2025, 8, 1), date(2025, 8, 3), 324.80
     )
     r = client.get(
         f"/reservations/{res.id}/breakdown",

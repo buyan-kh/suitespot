@@ -17,8 +17,9 @@ from sqlalchemy.orm import Session
 
 from app.models import Hotel, Payment, Reservation, Room
 from app.services.availability import FREE_STATUSES
-from app.services.booking_availability import HOLD_MINUTES, STATUS_PENDING
-from app.services.pricing import full_stay_total, money, stay_total
+from app.services.stay_overlap import find_overlapping_stay
+from app.services.booking_availability import HOLD_MINUTES, OverlappingStay, STATUS_PENDING
+from app.services.pricing import full_stay_total, money
 
 CHANGEABLE_STATUSES = ("pending", "confirmed")
 PAYMENT_SUCCEEDED = "succeeded"
@@ -181,6 +182,20 @@ def quote_change(
         raise RoomUnavailable(
             "room_id", "This room is not available for those dates."
         )
+
+    # US2.4: a guest cannot hold stays at different hotels on overlapping nights.
+    # Expired pending holds don't count (modify releases them first; quote stays read-only).
+    conflict = find_overlapping_stay(
+        db,
+        user_id=user_id,
+        hotel_id=room.hotel_id,
+        check_in=new_in,
+        check_out=new_out,
+        exclude_reservation_id=reservation.id,
+        now=now,
+    )
+    if conflict is not None:
+        raise OverlappingStay(conflict)
 
     current = Stay(
         room_id=reservation.room_id,
