@@ -148,7 +148,7 @@ def test_booking_still_charges_the_public_rate(db_session, hotel):
     room = make_room(db_session, hotel, "1", 100, member=90)
     hold = place_hold(db_session, user_id=user.id, room_id=room.id,
                       check_in=TODAY + timedelta(days=10), check_out=TODAY + timedelta(days=13))
-    assert Decimal(str(hold.total_price)) == Decimal("300.00")
+    assert Decimal(str(hold.total_price)) == Decimal("464.80")
 
 
 # --- seed data -----------------------------------------------------------------------

@@ -61,11 +61,14 @@ def room(db_session):
 
 
 def reserve(db, user, room, *, check_in=None, nights=3, status="confirmed", paid=None, total=None):
+    from app.services.pricing import full_stay_total
     check_in = check_in or day(10)
+    if total is None:
+        total = full_stay_total(room.price_per_night, nights)
     reservation = Reservation(
         user_id=user.id, room_id=room.id, check_in_date=check_in,
         check_out_date=check_in + timedelta(days=nights),
-        total_price=total if total is not None else Decimal(str(room.price_per_night)) * nights,
+        total_price=total,
         status=status,
     )
     db.add(reservation)
@@ -79,8 +82,8 @@ def reserve(db, user, room, *, check_in=None, nights=3, status="confirmed", paid
 
 @pytest.fixture
 def booking(db_session, user, room):
-    """Confirmed, paid: 3 nights from day 10 at $100 = $300."""
-    return reserve(db_session, user, room, paid=300)
+    """Confirmed, paid: 3 nights from day 10 at $100 = $464.80 with fees+tax."""
+    return reserve(db_session, user, room, paid=464.80)
 
 
 def quote(db, user, reservation, **change):
@@ -96,24 +99,24 @@ def D(value):
 def test_longer_stay_costs_more(db_session, user, booking):
     q = quote(db_session, user, booking, check_out=day(15))
     assert q.proposed.nights == 5
-    assert q.proposed.total == D("500.00")
-    assert q.difference == D("200.00")
-    assert q.balance_due == D("200.00")
+    assert q.proposed.total == D("744.80")   # full_stay_total(100, 5)
+    assert q.difference == D("280.00")        # 744.80 - 464.80
+    assert q.balance_due == D("280.00")       # owe 744.80 - paid 464.80
     assert q.refund_due == D("0.00")
     assert q.changed is True
 
 
 def test_shorter_stay_is_refunded(db_session, user, booking):
     q = quote(db_session, user, booking, check_out=day(11))
-    assert q.proposed.total == D("100.00")
-    assert q.difference == D("-200.00")
+    assert q.proposed.total == D("184.80")    # full_stay_total(100, 1)
+    assert q.difference == D("-280.00")       # 184.80 - 464.80
     assert q.balance_due == D("0.00")
-    assert q.refund_due == D("200.00")
+    assert q.refund_due == D("280.00")        # paid 464.80 - owe 184.80
 
 
 def test_shifting_by_a_day_does_not_overlap_itself(db_session, user, booking):
     q = quote(db_session, user, booking, check_in=day(11), check_out=day(14))
-    assert q.proposed.total == D("300.00")
+    assert q.proposed.total == D("464.80")    # full_stay_total(100, 3) — same nights, new dates
     assert q.difference == D("0.00")
     assert q.changed is True
 
@@ -121,7 +124,7 @@ def test_shifting_by_a_day_does_not_overlap_itself(db_session, user, booking):
 def test_only_moving_check_in_keeps_check_out(db_session, user, booking):
     q = quote(db_session, user, booking, check_in=day(12))
     assert (q.proposed.check_in, q.proposed.check_out) == (day(12), day(13))
-    assert q.refund_due == D("200.00")
+    assert q.refund_due == D("280.00")        # paid 464.80 - owe 184.80 (1 night)
 
 
 # 2. A different room.
@@ -130,15 +133,15 @@ def test_a_pricier_room_reprices_the_whole_stay(db_session, user, booking, room)
     suite = make_room(db_session, rate=180, number="501")
     q = quote(db_session, user, booking, room_id=suite.id)
     assert q.proposed.room_id == suite.id
-    assert q.proposed.total == D("540.00")
-    assert q.balance_due == D("240.00")
+    assert q.proposed.total == D("760.48")    # full_stay_total(180, 3)
+    assert q.balance_due == D("295.68")       # 760.48 - paid 464.80
 
 
 def test_a_room_at_another_hotel(db_session, user, booking):
     elsewhere = make_room(db_session, rate=79.99, number="12")
     q = quote(db_session, user, booking, room_id=elsewhere.id, check_out=day(12))
-    assert q.proposed.total == D("159.98")
-    assert q.refund_due == D("140.02")
+    assert q.proposed.total == D("275.50")    # full_stay_total(79.99, 2)
+    assert q.refund_due == D("189.30")        # paid 464.80 - owe 275.50
 
 
 # 3. Today's rate.
@@ -147,7 +150,7 @@ def test_a_change_is_priced_at_the_current_rate(db_session, user, booking, room)
     room.price_per_night = 120
     db_session.commit()
     q = quote(db_session, user, booking, check_out=day(14))
-    assert q.proposed.total == D("480.00")  # 4 nights at today's $120
+    assert q.proposed.total == D("703.36")  # full_stay_total(120, 4)
 
 
 def test_no_change_keeps_the_price_already_booked_even_if_the_rate_moved(db_session, user, booking, room):
@@ -155,7 +158,7 @@ def test_no_change_keeps_the_price_already_booked_even_if_the_rate_moved(db_sess
     db_session.commit()
     q = quote(db_session, user, booking)
     assert q.changed is False
-    assert q.proposed.total == D("300.00")
+    assert q.proposed.total == D("464.80")  # stored total at booking time
     assert q.difference == D("0.00")
 
 
@@ -163,7 +166,7 @@ def test_the_quote_equals_what_a_new_hold_would_store(db_session, user, other, b
     odd = make_room(db_session, rate=99.99, number="7")
     q = quote(db_session, user, booking, room_id=odd.id, check_in=day(20), check_out=day(27))
     fresh = place_hold(db_session, user_id=other.id, room_id=odd.id, check_in=day(40), check_out=day(47))
-    assert q.proposed.total == Decimal(str(fresh.total_price)) == D("699.93")
+    assert q.proposed.total == Decimal(str(fresh.total_price)) == D("1024.71")  # full_stay_total(99.99, 7)
 
 
 # 4. Paid vs unpaid.
@@ -172,7 +175,7 @@ def test_an_unpaid_hold_owes_the_whole_new_total(db_session, user, room):
     hold = reserve(db_session, user, room, status="pending")
     q = quote(db_session, user, hold, check_out=day(14))
     assert q.amount_paid == D("0.00")
-    assert q.balance_due == D("400.00")
+    assert q.balance_due == D("604.80")   # full_stay_total(100, 4): owes entire new quote
     assert q.refund_due == D("0.00")
 
 
@@ -180,7 +183,7 @@ def test_failed_payments_do_not_count_as_paid(db_session, user, booking):
     db_session.add(Payment(reservation_id=booking.id, amount=999, payment_method="card",
                            transaction_id="txn_declined", status="failed"))
     db_session.commit()
-    assert quote(db_session, user, booking).amount_paid == D("300.00")
+    assert quote(db_session, user, booking).amount_paid == D("464.80")  # only succeeded payment
 
 
 # 5. No change.
@@ -189,6 +192,7 @@ def test_an_empty_request_is_no_change(db_session, user, booking):
     q = quote(db_session, user, booking)
     assert q.changed is False
     assert q.proposed == q.current
+    # paid 464.80 == stored total 464.80 → no balance, no refund
     assert q.balance_due == D("0.00") and q.refund_due == D("0.00")
 
 
@@ -360,12 +364,12 @@ def test_endpoint_returns_the_quote(client, user, booking):
     assert response.status_code == 200, response.text
     assert response.json() == {
         "current": {"room_id": booking.room_id, "check_in": str(day(10)), "check_out": str(day(13)),
-                    "nights": 3, "num_guests": 1, "total": 300.0},
+                    "nights": 3, "num_guests": 1, "total": 464.80},  # full_stay_total(100,3)
         "proposed": {"room_id": booking.room_id, "check_in": str(day(10)), "check_out": str(day(15)),
-                     "nights": 5, "num_guests": 1, "total": 500.0},
-        "difference": 200.0,
-        "amount_paid": 300.0,
-        "balance_due": 200.0,
+                     "nights": 5, "num_guests": 1, "total": 744.80},  # full_stay_total(100,5)
+        "difference": 280.0,          # 744.80 - 464.80
+        "amount_paid": 464.80,        # paid matches booking total
+        "balance_due": 280.0,         # owe 744.80, paid 464.80
         "refund_due": 0.0,
         "changed": True,
     }
