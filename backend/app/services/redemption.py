@@ -197,16 +197,25 @@ def apply_redemption(
     #    lock is held, so a payment could confirm the booking in between and
     #    the redemption would land on an already-charged reservation,
     #    discounting a total the guest had already paid.
+    #    populate_existing is REQUIRED here. Without it SQLAlchemy returns the
+    #    instance already in the identity map with its cached attributes, so
+    #    the re-check below read the stale pre-lock status and passed even
+    #    when the database said 'confirmed' -- the lock was taken but the
+    #    value it was protecting was never actually re-read. Verified: a plain
+    #    re-select returns 'pending' while the row on disk is 'confirmed';
+    #    with populate_existing it returns 'confirmed'.
     from app.models.reservation import Reservation as _Res
     locked_reservation = db.execute(
         select(_Res)
         .where(_Res.id == reservation.id)
         .with_for_update()
+        .execution_options(populate_existing=True)
     ).scalar_one_or_none()
 
-    # Re-check status now that the row is actually locked. The check at the
-    # top of this function was only advisory: it ran before the lock, so it
-    # cannot rule out a confirmation that committed while we were waiting.
+    # Re-check status now that the row is actually locked AND freshly read.
+    # The check at the top of this function was only advisory: it ran before
+    # the lock, so it cannot rule out a confirmation that committed while we
+    # were waiting.
     if locked_reservation is not None and (
         locked_reservation.status not in _REDEEMABLE_STATUSES
     ):
