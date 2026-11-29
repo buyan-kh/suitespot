@@ -20,7 +20,12 @@ from app.models import Hotel, Payment, Reservation, Room
 from app.services.availability import FREE_STATUSES
 from app.services.stay_overlap import find_overlapping_stay
 from app.services.booking_availability import HOLD_MINUTES, OverlappingStay, STATUS_PENDING
-from app.services.pricing import full_stay_total, money
+from app.services.pricing import (
+    full_stay_total,
+    is_fee_inclusive_total,
+    money,
+    stay_total,
+)
 
 CHANGEABLE_STATUSES = ("pending", "confirmed")
 PAYMENT_SUCCEEDED = "succeeded"
@@ -217,24 +222,48 @@ def quote_change(
     )
     # Nothing to change: keep the price the guest already has, even if the
     # room's rate moved since they booked.
-    # Use full_stay_total so the quoted price includes all fees + tax (3.2.1 / 3.2.2).
-    proposed_total = (
-        full_stay_total(room.price_per_night, (new_out - new_in).days) if changed else current.total
+    #
+    # Price the new stay on the SAME basis the booking was made on, exactly as
+    # modification.modify_reservation does. Normally that is full_stay_total
+    # (fees + tax, 3.2.1 / 3.2.2), but a pre-3.2.1 booking stores a bare
+    # subtotal and is grandfathered onto the bare basis so that moving a date
+    # does not pull the guest into a fee regime that did not exist when they
+    # booked. The quote exists to predict the action, so the rule must match.
+    from app.services.modification import _redeemed_discount
+
+    old_nights = (
+        reservation.check_out_date - reservation.check_in_date
+    ).days
+    old_room = db.get(Room, reservation.room_id)
+
+    # Add any points discount back before classifying, for the same reason
+    # modification does: the stored total on a discounted booking is the
+    # post-discount amount, which full_stay_total never produced, so
+    # classifying it directly mislabels a modern booking as legacy.
+    discount = _redeemed_discount(db, reservation.id)
+    gross_old_total = money(Decimal(str(reservation.total_price)) + discount)
+
+    was_fee_inclusive = is_fee_inclusive_total(
+        gross_old_total,
+        old_nights,
+        old_room.price_per_night if old_room is not None else None,
     )
+    price_for_stay = full_stay_total if was_fee_inclusive else stay_total
 
-    # Carry any points discount, exactly as modification.modify_reservation
-    # does. Without this the quote overstated the new total by the discount:
-    # modify re-applied it but the preview did not, so the guest was shown one
-    # number and charged a lower one. The quote exists to predict the action,
-    # so the two must use the same rule.
-    if changed:
-        from app.services.modification import _redeemed_discount
+    proposed_total = (
+        price_for_stay(room.price_per_night, (new_out - new_in).days)
+        if changed
+        else current.total
+    )
+    # Carry the points discount across the reprice, exactly as
+    # modification.modify_reservation does. Without this the quote overstates
+    # the new total by the discount: modify re-applies it but the preview did
+    # not, so the guest is shown one number and charged a lower one.
+    if changed and discount > 0:
+        proposed_total = money(
+            max(Decimal("0.00"), proposed_total - discount)
+        )
 
-        discount = _redeemed_discount(db, reservation.id)
-        if discount > 0:
-            proposed_total = money(
-                max(Decimal("0.00"), proposed_total - discount)
-            )
     proposed = Stay(room.id, new_in, new_out, new_guests, proposed_total)
 
     paid = _amount_paid(db, reservation.id)

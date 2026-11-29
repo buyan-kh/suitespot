@@ -8,6 +8,7 @@ Skipped until the quote endpoint (#59) is merged, then it runs on its own.
 """
 
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 import pytest
 
@@ -170,3 +171,41 @@ def test_quote_and_modify_agree_when_two_conflicts_apply_at_once(
     assert quote.status_code == modify.status_code, (
         f"quote returned {quote.status_code}, modify returned {modify.status_code}"
     )
+
+
+def test_a_pre_fee_booking_is_not_retariffed_by_moving_it(client, db_session):
+    """A booking made before 3.2.1 must not pick up fees just by moving a date.
+
+    Regression test: the reprice always used full_stay_total, so a 3-night
+    $300 stay booked when no fees existed jumped to $464.80 when the guest
+    moved it by one day -- $164.80 of charges they never agreed to, for a
+    date change. Pre-3.2.1 bookings are grandfathered onto the bare basis.
+    """
+    me = make_user(db_session, "grandfathered@x.com")
+    room = make_room(db_session, 100, "1")
+    booking = place_hold(db_session, user_id=me.id, room_id=room.id,
+                         check_in=IN, check_out=OUT)
+
+    # Rewrite it the old way: bare subtotal, no fees.
+    nights = (OUT - IN).days
+    booking.total_price = Decimal(str(room.price_per_night)) * nights
+    db_session.commit()
+    before = Decimal(str(booking.total_price))
+
+    body = {"check_in": (IN + timedelta(days=1)).isoformat(),
+            "check_out": (OUT + timedelta(days=1)).isoformat()}
+
+    quote = client.post(f"/reservations/{booking.id}/quote-change",
+                        json=body, headers=auth(me))
+    modify = client.patch(f"/reservations/{booking.id}",
+                          json=body, headers=auth(me))
+
+    assert modify.status_code == 200, modify.text
+    after = Decimal(str(modify.json()["total_price"]))
+
+    # Same number of nights at the same rate: the price must not move.
+    assert after == before, (
+        f"moving the booking re-tariffed it: {before} -> {after}"
+    )
+    # And the quote must have predicted exactly that.
+    assert Decimal(str(quote.json()["proposed"]["total"])) == after

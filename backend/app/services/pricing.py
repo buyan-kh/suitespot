@@ -63,6 +63,55 @@ def full_stay_total(price_per_night, nights: int) -> Decimal:
     return pre_tax + tax
 
 
+def is_fee_inclusive_total(total, nights: int, room_rate) -> bool:
+    """Was this total produced by full_stay_total, or is it a bare subtotal?
+
+    Pre-3.2.1 rows store the bare nightly subtotal; since 3.2.1 they store
+    subtotal + fees + tax. Nothing marks which is which, and it cannot be
+    decided from the number alone -- full_stay_total maps onto a continuous
+    range, so many bare subtotals are also valid fee-inclusive totals for some
+    other rate. The room's own nightly rate is the external evidence that
+    settles it.
+
+    Two signals, either of which rules a total OUT:
+
+    1. The back-calculated subtotal is <= 0. A total below the fixed fees
+       (resort + cleaning, plus tax) cannot have come from full_stay_total at
+       any positive rate. A points-discounted total looks like this.
+    2. total / nights lands exactly on the room's nightly rate. A fee-inclusive
+       total essentially never does, since it carries roughly a third again in
+       fees and tax; a legacy bare total does so by definition.
+
+    Known limit: if a room's rate later changes to exactly total/nights, a
+    genuine fee-inclusive booking is reported as legacy. That degrades to
+    showing the real charge without a fee split, never to a wrong number.
+    """
+    total = Decimal(str(total))
+    if nights <= 0:
+        return False
+
+    pct_factor = Decimal("1")
+    night_total = Decimal("0")
+    flat_total = Decimal("0")
+    for _label, kind, value in _FEE_RULES:
+        if kind == "pct":
+            pct_factor += value
+        elif kind == "night":
+            night_total += value * nights
+        else:
+            flat_total += value
+
+    pre_tax = total / (Decimal("1") + _TAX_RATE)
+    subtotal = (pre_tax - night_total - flat_total) / pct_factor
+    if subtotal <= 0:
+        return False
+
+    if room_rate and money(total / nights) == money(room_rate):
+        return False
+
+    return True
+
+
 def verify_displayed_total(reservation, displayed_total) -> Decimal:
     """Return the reservation's total if the displayed one matches it to the cent.
 
