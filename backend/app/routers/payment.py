@@ -98,6 +98,10 @@ def confirm_payment(
             db.commit()
         except Exception:
             # Points are a loyalty perk, not a payment blocker.
+            # Roll back so the session is clean for the response — without this
+            # the session may be in a failed-transaction state and any subsequent
+            # ORM access (e.g. reading res.id below) would raise an error.
+            db.rollback()
             pass
 
     return {

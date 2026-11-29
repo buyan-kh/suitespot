@@ -56,6 +56,10 @@ def cancel(
                 db.commit()
         except Exception:
             # Points reversal is a loyalty perk, not a cancellation blocker.
+            # Roll back so the session is clean — without this the session may
+            # be in a failed-transaction state and any ORM access afterward
+            # (including returning the CancelResponse) would raise an error.
+            db.rollback()
             pass
 
     return result

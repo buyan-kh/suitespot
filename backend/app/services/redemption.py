@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 
 from app.models.points import PointsLedger
 from app.models.reservation import Reservation
+from app.models.user import User
 from app.services.points import get_balance
 
 # ── constants ──────────────────────────────────────────────────────────────
@@ -161,15 +162,21 @@ def apply_redemption(
             f"Redemption is not allowed on a {reservation.status!r} reservation."
         )
 
-    # Double-redemption guard: lock the reservation row so two simultaneous
-    # requests can't both pass this check and each write a points_redeemed row
-    # (which would let a user spend more points than they have).
-    # with_for_update() issues SELECT … FOR UPDATE in Postgres / SQLite WAL mode.
+    # Double-spend guard: lock the USER row (not just this reservation) so two
+    # simultaneous requests against DIFFERENT reservations of the same user
+    # can't each read the same balance and each spend it.
+    # Locking only the reservation would let: request A locks res-1, reads
+    # balance 500; request B locks res-2, reads balance 500; both spend 500.
+    # Locking the user row serialises all redemptions for that user.
+    db.execute(
+        select(User.id)
+        .where(User.id == user_id)
+        .with_for_update()
+    )
     from app.models.reservation import Reservation as _Res
     locked_reservation = db.execute(
         select(_Res)
         .where(_Res.id == reservation.id)
-        .with_for_update()
     ).scalar_one_or_none()
 
     already = db.execute(

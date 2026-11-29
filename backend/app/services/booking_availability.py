@@ -56,7 +56,14 @@ def release_expired_holds(
     *,
     now: datetime | None = None,
 ) -> int:
-    """Cancel pending reservations older than HOLD_MINUTES."""
+    """Cancel pending reservations older than HOLD_MINUTES.
+
+    Also reverses any points that were redeemed against an expired hold so the
+    guest gets their points back.  (Earned points are only awarded on
+    confirmation, so there is nothing to reverse there.)
+    """
+    from app.services.points import reverse_points  # local import avoids circular
+
     now = now or datetime.now(timezone.utc)
     cutoff = timedelta(minutes=HOLD_MINUTES)
 
@@ -74,6 +81,13 @@ def release_expired_holds(
             and now - _utc(reservation.created_at) >= cutoff
         ):
             reservation.status = STATUS_CANCELLED
+            # Return any redeemed points so the guest isn't penalised for an
+            # expired hold.  reverse_points is a no-op when there's nothing to
+            # reverse and idempotent if the hold was already cancelled.
+            try:
+                reverse_points(db, reservation=reservation)
+            except Exception:
+                pass  # points reversal must not block hold release
             released += 1
 
     if released:
