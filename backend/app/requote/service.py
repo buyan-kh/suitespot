@@ -20,7 +20,12 @@ from app.models import Hotel, Payment, Reservation, Room
 from app.services.availability import FREE_STATUSES
 from app.services.stay_overlap import find_overlapping_stay
 from app.services.booking_availability import HOLD_MINUTES, OverlappingStay, STATUS_PENDING
-from app.services.pricing import full_stay_total, money
+from app.services.pricing import (
+    full_stay_total,
+    is_fee_inclusive_total,
+    money,
+    stay_total,
+)
 
 CHANGEABLE_STATUSES = ("pending", "confirmed")
 PAYMENT_SUCCEEDED = "succeeded"
@@ -217,9 +222,28 @@ def quote_change(
     )
     # Nothing to change: keep the price the guest already has, even if the
     # room's rate moved since they booked.
-    # Use full_stay_total so the quoted price includes all fees + tax (3.2.1 / 3.2.2).
+    #
+    # Price the new stay on the SAME basis the booking was made on, exactly as
+    # modification.modify_reservation does. Normally that is full_stay_total
+    # (fees + tax, 3.2.1 / 3.2.2), but a pre-3.2.1 booking stores a bare
+    # subtotal and is grandfathered onto the bare basis so that moving a date
+    # does not pull the guest into a fee regime that did not exist when they
+    # booked. The quote exists to predict the action, so the rule must match.
+    old_nights = (
+        reservation.check_out_date - reservation.check_in_date
+    ).days
+    old_room = db.get(Room, reservation.room_id)
+    was_fee_inclusive = is_fee_inclusive_total(
+        reservation.total_price,
+        old_nights,
+        old_room.price_per_night if old_room is not None else None,
+    )
+    price_for_stay = full_stay_total if was_fee_inclusive else stay_total
+
     proposed_total = (
-        full_stay_total(room.price_per_night, (new_out - new_in).days) if changed else current.total
+        price_for_stay(room.price_per_night, (new_out - new_in).days)
+        if changed
+        else current.total
     )
     proposed = Stay(room.id, new_in, new_out, new_guests, proposed_total)
 

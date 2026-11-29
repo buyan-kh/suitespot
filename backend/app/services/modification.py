@@ -34,7 +34,12 @@ from app.services.booking_availability import (
     RoomUnavailable,
     release_expired_holds,
 )
-from app.services.pricing import full_stay_total, money
+from app.services.pricing import (
+    full_stay_total,
+    is_fee_inclusive_total,
+    money,
+    stay_total,
+)
 from app.services.stay_overlap import find_overlapping_stay
 
 MODIFIABLE_STATUSES = ("pending", "confirmed")
@@ -219,9 +224,27 @@ def modify_reservation(
 
     reservation.status = original_status
 
-    # Use full_stay_total so the repriced total includes all fees + tax,
-    # matching what booking_availability.place_hold stores (3.2.1 / 3.2.2).
-    new_total = full_stay_total(
+    # Price the new stay on the SAME basis the booking was made on.
+    #
+    # Normally that is full_stay_total, matching what place_hold stores
+    # (3.2.1 / 3.2.2). But a booking made before 3.2.1 stores a bare subtotal,
+    # and repricing it with fees pulled the guest into a fee regime that did
+    # not exist when they booked: moving a 3-night $300 stay by one day added
+    # $164.80 they never agreed to, just for changing a date. Those bookings
+    # stay on the bare basis -- they are grandfathered, not re-tariffed.
+    #
+    # The old total is measured against the CURRENT nights/rate it was booked
+    # at, not the new ones, because that is what tells us which regime wrote it.
+    old_nights = (reservation.check_out_date - reservation.check_in_date).days
+    old_room = db.get(Room, reservation.room_id)
+    was_fee_inclusive = is_fee_inclusive_total(
+        reservation.total_price,
+        old_nights,
+        old_room.price_per_night if old_room is not None else None,
+    )
+
+    price_for_stay = full_stay_total if was_fee_inclusive else stay_total
+    new_total = price_for_stay(
         room.price_per_night,
         (new_out - new_in).days,
     )
