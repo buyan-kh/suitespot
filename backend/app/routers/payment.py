@@ -12,6 +12,8 @@ provider directly, gets a transaction_id back, and then POSTs it here to
 finalise the booking.  Real-money integration (3.1.7) lives in a separate task.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -19,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies.auth import get_current_user
 from app.models import User
+from app.services.points import earn_points
 from app.services.booking_confirmation import (
     AmountMismatch,
     Confirmation,
@@ -27,6 +30,8 @@ from app.services.booking_confirmation import (
     ReservationNotFound,
     confirm_booking,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reservations", tags=["payment"])
 
@@ -88,6 +93,37 @@ def confirm_payment(
 
     res = result.reservation
     pay = result.payment
+
+    # 7.1.2 — Award loyalty points on first confirmation (idempotent via
+    # UniqueConstraint; second call is a no-op that returns existing row).
+    if not result.already_confirmed:
+        try:
+            # earn_points does not commit, so the caller must.
+            #
+            # These are TWO separate commits, not one transaction.
+            # confirm_booking has already committed the confirmed status and
+            # the payment row by the time we get here, so the points land in
+            # a second transaction that can fail on its own. Making them
+            # atomic means moving the award inside confirm_booking, which is
+            # a wider change than this PR should make unreviewed. Until then
+            # the except block below logs the loss so it is recoverable.
+            earn_points(db, reservation=res)
+            db.commit()
+        except Exception:
+            # Points are a loyalty perk, not a payment blocker: the charge has
+            # already gone through, so we never fail the request over this.
+            # Roll back so the session is clean for the response — otherwise it
+            # stays in a failed transaction and reading res.id below raises.
+            db.rollback()
+            # Log it. confirm_booking has already committed, so a failure here
+            # means the guest is silently short those points with no record
+            # anywhere. This log is the only trace that they are owed.
+            logger.exception(
+                "Reservation %s was confirmed but awarding loyalty points "
+                "failed. The guest is owed %s points.",
+                res.id, res.total_price,
+            )
+
     return {
         "reservation_id": res.id,
         "status": res.status,

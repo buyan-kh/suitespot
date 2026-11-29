@@ -1,3 +1,4 @@
+import logging
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -10,6 +11,8 @@ from app.models.user import User
 from app.services.availability import FREE_STATUSES, is_room_available
 from app.services.pricing import full_stay_total
 from app.services.stay_overlap import StayConflict, find_overlapping_stay
+
+logger = logging.getLogger(__name__)
 
 HOLD_MINUTES = 15
 STATUS_PENDING = "pending"
@@ -56,7 +59,14 @@ def release_expired_holds(
     *,
     now: datetime | None = None,
 ) -> int:
-    """Cancel pending reservations older than HOLD_MINUTES."""
+    """Cancel pending reservations older than HOLD_MINUTES.
+
+    Also reverses any points that were redeemed against an expired hold so the
+    guest gets their points back.  (Earned points are only awarded on
+    confirmation, so there is nothing to reverse there.)
+    """
+    from app.services.points import reverse_points  # local import avoids circular
+
     now = now or datetime.now(timezone.utc)
     cutoff = timedelta(minutes=HOLD_MINUTES)
 
@@ -74,6 +84,26 @@ def release_expired_holds(
             and now - _utc(reservation.created_at) >= cutoff
         ):
             reservation.status = STATUS_CANCELLED
+            # Return any redeemed points so the guest isn't penalised for an
+            # expired hold.  reverse_points is a no-op when there's nothing to
+            # reverse and idempotent if the hold was already cancelled.
+            #
+            # Wrapped in its own SAVEPOINT. A bare try/except was not enough:
+            # swallowing the exception still left the session in a failed
+            # transaction, so the db.commit() below blew up. This function runs
+            # at the top of place_hold, so ONE un-reversible ledger row would
+            # have made every booking request on the site fail until it was
+            # cleaned up by hand. The savepoint confines the damage to this
+            # one reversal; the hold is still released either way.
+            try:
+                with db.begin_nested():
+                    reverse_points(db, reservation=reservation)
+            except Exception:
+                logger.exception(
+                    "Could not return redeemed points for expired hold %s; "
+                    "releasing the hold anyway. The guest may be owed points.",
+                    reservation.id,
+                )
             released += 1
 
     if released:
