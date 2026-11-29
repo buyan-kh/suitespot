@@ -110,16 +110,17 @@ def test_reverse_no_earned_returns_none(db_session):
     assert result is None
 
 
-def test_balance_never_goes_negative(db_session):
+def test_balance_reflects_true_negative(db_session):
     u = _user(db_session, "i@x.com")
     res = _reservation(db_session, u.id, 100.00)
-    # Manually insert a negative entry without prior earn
+    # Manually insert a negative entry without prior earn (e.g. redeemed before earning).
+    # get_balance returns the real total — callers decide how to cap or display it.
     db_session.add(PointsLedger(
         user_id=u.id, reservation_id=res.id,
         delta=-50, reason="manual_debit"
     ))
     db_session.commit()
-    assert get_balance(db_session, user_id=u.id) == 0
+    assert get_balance(db_session, user_id=u.id) == -50
 
 
 def test_zero_balance_for_new_user(db_session):

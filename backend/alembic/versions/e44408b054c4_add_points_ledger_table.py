@@ -1,7 +1,7 @@
 """add_points_ledger_table
 
 Revision ID: e44408b054c4
-Revises: 7e4c2a9d6b15
+Revises: 9d3f6b2e8a41
 Create Date: 2026-11-21 19:31:27.681983
 
 """
