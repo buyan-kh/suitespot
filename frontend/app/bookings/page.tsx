@@ -1,9 +1,9 @@
 "use client";
-
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import ArchitecturalFrame from "@/components/layout/ArchitecturalFrame";
 import RequireAuth from "@/components/auth/RequireAuth";
 import BookingCard, { type BookingCardData } from "@/components/bookings/BookingCard";
 import CancelDialog from "@/components/booking/CancelDialog";
@@ -54,7 +54,6 @@ function MyBookings() {
   const fromUrl: Done | null =
     (doneParam === "cancelled" || doneParam === "changed") && doneId ? { action: doneParam, id: doneId } : null;
   const done = localDone ?? fromUrl;
-
   const doneBooking =
     done && data ? [...data.upcoming, ...data.past, ...data.cancelled].find((b) => b.id === done.id) : undefined;
   const doneName = done?.hotelName ?? doneBooking?.hotel.name;
@@ -144,10 +143,16 @@ function MyBookings() {
   const list = data?.[tab] ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
-      <div>
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-8 lg:px-12">
+      <div className="space-y-1 border-b border-line pb-6">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 bg-accent" />
+          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-muted">
+            STEP 03 OF 03 · RESERVATIONS
+          </span>
+        </div>
         <h1 className="text-3xl font-bold tracking-tight text-ink">My Bookings</h1>
-        <p className="mt-1 text-sm text-muted">Your stays, all in one place.</p>
+        <p className="text-sm text-muted">Your stays, all in one place.</p>
       </div>
 
       {done && (
@@ -260,7 +265,6 @@ function MyBookings() {
           reload();
         }}
       />
-
       <ModifyDialog
         open={!!modifying}
         booking={modifying}
@@ -270,16 +274,18 @@ function MyBookings() {
           reload();
         }}
       />
-    </div>
+    </main>
   );
 }
 
 export default function MyBookingsPage() {
   return (
     <RequireAuth>
-      <Suspense>
-        <MyBookings />
-      </Suspense>
+      <ArchitecturalFrame step="03" railLabel="MY BOOKINGS">
+        <Suspense>
+          <MyBookings />
+        </Suspense>
+      </ArchitecturalFrame>
     </RequireAuth>
   );
 }
