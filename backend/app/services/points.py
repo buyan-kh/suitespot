@@ -35,6 +35,15 @@ from app.models.points import PointsLedger
 from app.models.reservation import Reservation
 
 POINTS_PER_DOLLAR = 1  # 1 point per $1 spent
+
+# Statuses that earn points. "completed" is included as well as "confirmed":
+# a stay that has already happened has certainly been paid for, and checking
+# only "confirmed" meant a booking that had moved on to "completed" silently
+# earned nothing — including any backfill or batch run over past stays.
+# "pending" (unpaid hold) and "cancelled" earn nothing.
+EARNING_STATUSES = frozenset({"confirmed", "completed"})
+
+# Kept as an alias so existing imports keep working.
 CONFIRMED_STATUS = "confirmed"
 
 
@@ -74,7 +83,7 @@ def earn_points(
     Does NOT commit — the caller commits so that points + reservation status
     change atomically.
     """
-    if reservation.status != CONFIRMED_STATUS:
+    if reservation.status not in EARNING_STATUSES:
         # Only confirmed stays earn points.  Silently skip the rest.
         existing = db.execute(
             select(PointsLedger).where(
@@ -111,15 +120,20 @@ def earn_points(
         reason="stay_earned",
         note=note,
     )
-    db.add(entry)
     try:
-        # Use a SAVEPOINT so an IntegrityError on the unique constraint only
-        # rolls back this insert, not the caller's entire transaction.
+        # Both the add AND the flush must be inside the SAVEPOINT.
+        # db.add() stages the object in Session.new, and db.flush() flushes the
+        # WHOLE session. With db.add() outside, a failed flush marks the entire
+        # session for rollback (PendingRollbackError) and the caller's pending
+        # work is destroyed anyway — which is the exact bug the savepoint was
+        # supposed to prevent. Verified: with add outside, the caller's unflushed
+        # objects are lost; with add inside, they survive and commit.
         with db.begin_nested():
+            db.add(entry)
             db.flush()
     except IntegrityError:
         # Race: another request inserted the row between our SELECT and flush.
-        # The savepoint was rolled back; re-fetch the winner's row.
+        # The savepoint rolled back only this insert; re-fetch the winner's row.
         existing = db.execute(
             select(PointsLedger).where(
                 PointsLedger.reservation_id == reservation.id,
@@ -173,11 +187,12 @@ def reverse_points(
         reason="stay_reversed",
         note=note,
     )
-    db.add(entry)
     try:
-        # Use a SAVEPOINT so an IntegrityError only rolls back this insert,
-        # not the caller's entire transaction (e.g. two simultaneous cancels).
+        # add AND flush both inside the SAVEPOINT — see the note in earn_points.
+        # With db.add() outside, a failed flush poisons the whole session and
+        # the caller's transaction is lost regardless of the savepoint.
         with db.begin_nested():
+            db.add(entry)
             db.flush()
     except IntegrityError:
         # Race: another request inserted the reversal between our SELECT and flush.
