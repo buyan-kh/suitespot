@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models.payment import Payment
 from app.models.reservation import Reservation
+from app.services.pricing import money
 
 STATUS_PENDING = "pending"
 STATUS_CONFIRMED = "confirmed"
@@ -48,7 +49,18 @@ class Confirmation:
 
 
 def _money(value) -> Decimal:
-    return Decimal(str(value)).quantize(_CENT)
+    """Round to cents the same way pricing does.
+
+    This used to be `Decimal(str(value)).quantize(_CENT)` with no rounding
+    mode, which uses Decimal's default ROUND_HALF_EVEN (banker's rounding),
+    while app.services.pricing.money uses ROUND_HALF_UP.  The two disagreed
+    on any half-cent: 464.805 became 464.80 here but 464.81 in pricing, so
+    the total shown by verify-total and the total checked at charge time
+    could differ by a cent and raise a spurious AmountMismatch (409).
+    Delegating to the shared money() keeps one rounding rule for the money
+    path.
+    """
+    return money(value)
 
 
 def confirm_booking(

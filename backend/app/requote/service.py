@@ -1,11 +1,9 @@
 """Re-quote a reservation for new dates, a new room or a new guest count (2.3.2).
 
 Read-only: nothing is written. The new stay is priced like a new booking, at
-the room's current nightly rate through stay_total() (the same function
+the room's current nightly rate through full_stay_total() (the same function
 place_hold uses), so a quote always equals what a fresh hold would store.
-
-It refuses whatever modify (2.3.1) refuses, with the same errors, including the
-US2.4 rule: no stays at two different hotels on the same nights.
+That total includes fees and tax, not just rate x nights (US3.2, task 3.2.1).
 
 Change fees (US3.6) are not included yet; when they arrive they belong in
 _quote() next to `proposed_total`.
@@ -20,9 +18,14 @@ from sqlalchemy.orm import Session
 
 from app.models import Hotel, Payment, Reservation, Room
 from app.services.availability import FREE_STATUSES
-from app.services.booking_availability import HOLD_MINUTES, STATUS_PENDING, OverlappingStay
-from app.services.pricing import money, stay_total
 from app.services.stay_overlap import find_overlapping_stay
+from app.services.booking_availability import HOLD_MINUTES, OverlappingStay, STATUS_PENDING
+from app.services.pricing import (
+    full_stay_total,
+    is_fee_inclusive_total,
+    money,
+    stay_total,
+)
 
 CHANGEABLE_STATUSES = ("pending", "confirmed")
 PAYMENT_SUCCEEDED = "succeeded"
@@ -178,17 +181,25 @@ def quote_change(
             "num_guests", f"This room sleeps at most {room.max_guests} guests."
         )
 
-    # US2.4, checked at the same point as modify so both report the same error.
-    # Modify releases expired holds first; the quote is read-only, so it skips one
-    # instead. (If that expired hold hides a second clash, the quote misses it until
-    # the hold is released by the next booking or modify; modify still refuses.)
+    # Check order below must match app.services.modification, which checks the
+    # guest-level overlap BEFORE room availability. The quote exists to predict
+    # exactly what modify will do, so a request that trips both conditions has
+    # to produce the same error from each. These two ran in opposite orders, so
+    # a change that was both into a full room AND overlapping another hotel got
+    # RoomUnavailable from the quote and OverlappingStay from modify.
+    #
+    # US2.4: a guest cannot hold stays at different hotels on overlapping nights.
+    # Expired pending holds don't count (modify releases them first; quote stays read-only).
     conflict = find_overlapping_stay(
-        db, user_id=user_id, hotel_id=room.hotel_id, check_in=new_in,
-        check_out=new_out, exclude_reservation_id=reservation.id,
+        db,
+        user_id=user_id,
+        hotel_id=room.hotel_id,
+        check_in=new_in,
+        check_out=new_out,
+        exclude_reservation_id=reservation.id,
+        now=now,
     )
-    if conflict is not None and not _hold_expired(
-        db.get(Reservation, conflict.reservation_id), now
-    ):
+    if conflict is not None:
         raise OverlappingStay(conflict)
 
     if _overlaps_another_stay(
@@ -211,9 +222,48 @@ def quote_change(
     )
     # Nothing to change: keep the price the guest already has, even if the
     # room's rate moved since they booked.
-    proposed_total = (
-        stay_total(room.price_per_night, (new_out - new_in).days) if changed else current.total
+    #
+    # Price the new stay on the SAME basis the booking was made on, exactly as
+    # modification.modify_reservation does. Normally that is full_stay_total
+    # (fees + tax, 3.2.1 / 3.2.2), but a pre-3.2.1 booking stores a bare
+    # subtotal and is grandfathered onto the bare basis so that moving a date
+    # does not pull the guest into a fee regime that did not exist when they
+    # booked. The quote exists to predict the action, so the rule must match.
+    from app.services.modification import _redeemed_discount
+
+    old_nights = (
+        reservation.check_out_date - reservation.check_in_date
+    ).days
+    old_room = db.get(Room, reservation.room_id)
+
+    # Add any points discount back before classifying, for the same reason
+    # modification does: the stored total on a discounted booking is the
+    # post-discount amount, which full_stay_total never produced, so
+    # classifying it directly mislabels a modern booking as legacy.
+    discount = _redeemed_discount(db, reservation.id)
+    gross_old_total = money(Decimal(str(reservation.total_price)) + discount)
+
+    was_fee_inclusive = is_fee_inclusive_total(
+        gross_old_total,
+        old_nights,
+        old_room.price_per_night if old_room is not None else None,
     )
+    price_for_stay = full_stay_total if was_fee_inclusive else stay_total
+
+    proposed_total = (
+        price_for_stay(room.price_per_night, (new_out - new_in).days)
+        if changed
+        else current.total
+    )
+    # Carry the points discount across the reprice, exactly as
+    # modification.modify_reservation does. Without this the quote overstates
+    # the new total by the discount: modify re-applies it but the preview did
+    # not, so the guest is shown one number and charged a lower one.
+    if changed and discount > 0:
+        proposed_total = money(
+            max(Decimal("0.00"), proposed_total - discount)
+        )
+
     proposed = Stay(room.id, new_in, new_out, new_guests, proposed_total)
 
     paid = _amount_paid(db, reservation.id)
