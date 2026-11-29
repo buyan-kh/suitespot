@@ -39,8 +39,15 @@ CONFIRMED_STATUS = "confirmed"
 
 
 def _points_for(reservation: Reservation) -> int:
-    """How many points a reservation earns (floor division)."""
-    return int(Decimal(str(reservation.total_price)))
+    """How many points a reservation earns, rounded down.
+
+    Honours POINTS_PER_DOLLAR. This previously returned
+    ``int(Decimal(str(reservation.total_price)))``, which hardcoded a rate of
+    1 and ignored the constant entirely, so changing POINTS_PER_DOLLAR had no
+    effect on what guests earned.
+    """
+    dollars = Decimal(str(reservation.total_price))
+    return int(dollars * POINTS_PER_DOLLAR)
 
 
 def earn_points(
