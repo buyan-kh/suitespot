@@ -8,7 +8,7 @@ from app.models.reservation import Reservation
 from app.models.room import Room
 from app.models.user import User
 from app.services.availability import FREE_STATUSES, is_room_available
-from app.services.pricing import full_stay_total, stay_total
+from app.services.pricing import full_stay_total
 from app.services.stay_overlap import StayConflict, find_overlapping_stay
 
 HOLD_MINUTES = 15
