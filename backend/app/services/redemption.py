@@ -34,14 +34,17 @@ from sqlalchemy.orm import Session
 
 from app.models.points import PointsLedger
 from app.models.reservation import Reservation
+from app.models.user import User
 from app.services.points import get_balance
 
 # ── constants ──────────────────────────────────────────────────────────────
 POINTS_PER_DOLLAR: int = 100  # 100 pts = $1.00
 MIN_REDEMPTION_POINTS: int = 500  # floor: 500 pts = $5.00
 
-# Statuses on which redemption is allowed (pending hold or confirmed booking).
-_REDEEMABLE_STATUSES = {"pending", "confirmed"}
+# Redemption is only allowed while the booking is still pending (unpaid).
+# A confirmed (paid) booking can't be discounted retroactively — the charge
+# has already gone through and the guest would lose their points with no refund.
+_REDEEMABLE_STATUSES = {"pending"}
 
 
 # ── custom exceptions ──────────────────────────────────────────────────────
@@ -107,7 +110,23 @@ def _validate(
     max_points = min(balance, max_from_total)
 
     # Clamp silently — user asked for more than allowed.
-    return min(points_requested, max_points)
+    applied = min(points_requested, max_points)
+
+    # Re-check the floor AFTER clamping. The check above only validated what
+    # the guest asked for, so a booking too small to absorb the minimum let
+    # the clamp quietly drop below it: on a $3.00 booking a request for 1000
+    # points clamped to 300 and was accepted, under the stated 500 floor.
+    # Such a booking cannot be redeemed against at all, so say so rather than
+    # silently applying less than the advertised minimum.
+    if applied < MIN_REDEMPTION_POINTS:
+        raise ValueError(
+            f"This booking's total is too small to redeem against. The "
+            f"minimum redemption is {MIN_REDEMPTION_POINTS} points "
+            f"(${_cents_to_decimal(MIN_REDEMPTION_POINTS):.2f}), but at most "
+            f"{applied} points can be applied here."
+        )
+
+    return applied
 
 
 # ── public functions ───────────────────────────────────────────────────────
@@ -159,8 +178,43 @@ def apply_redemption(
             f"Redemption is not allowed on a {reservation.status!r} reservation."
         )
 
-    # Bug fix 2: guard against double-redemption (the DB UniqueConstraint would
-    # raise an IntegrityError; we raise a clean exception instead).
+    # Two locks are needed, and they are taken in a fixed order (user, then
+    # reservation) so concurrent redemptions can never deadlock against
+    # each other.
+    #
+    # 1. The USER row serialises redemptions across DIFFERENT bookings of the
+    #    same guest. Without it: request A locks res-1 and request B locks
+    #    res-2, both read balance 500, and both spend it.
+    db.execute(
+        select(User.id)
+        .where(User.id == user_id)
+        .with_for_update()
+    )
+
+    # 2. The RESERVATION row still has to be locked too. A previous revision
+    #    replaced this lock with the user lock instead of adding to it, which
+    #    reopened a different race: the status check above runs before any
+    #    lock is held, so a payment could confirm the booking in between and
+    #    the redemption would land on an already-charged reservation,
+    #    discounting a total the guest had already paid.
+    from app.models.reservation import Reservation as _Res
+    locked_reservation = db.execute(
+        select(_Res)
+        .where(_Res.id == reservation.id)
+        .with_for_update()
+    ).scalar_one_or_none()
+
+    # Re-check status now that the row is actually locked. The check at the
+    # top of this function was only advisory: it ran before the lock, so it
+    # cannot rule out a confirmation that committed while we were waiting.
+    if locked_reservation is not None and (
+        locked_reservation.status not in _REDEEMABLE_STATUSES
+    ):
+        raise NotRedeemable(
+            "Redemption is not allowed on a "
+            f"{locked_reservation.status!r} reservation."
+        )
+
     already = db.execute(
         select(PointsLedger).where(
             PointsLedger.reservation_id == reservation.id,
@@ -172,15 +226,18 @@ def apply_redemption(
             "Points have already been redeemed for this reservation."
         )
 
+    # Re-read balance inside the lock so we don't use a stale value from a
+    # concurrent request that already spent some points.
     quote = redemption_quote(
-        db, user_id=user_id, reservation=reservation,
+        db, user_id=user_id,
+        reservation=locked_reservation or reservation,
         points_requested=points_requested,
     )
 
     # Bug fix 1: update total_price so the subsequent charge uses the discounted
     # amount.  Without this the guest loses the points and still pays full price.
-    reservation.total_price = quote.new_total
-    db.add(reservation)
+    (locked_reservation or reservation).total_price = quote.new_total
+    db.add(locked_reservation or reservation)
 
     entry = PointsLedger(
         user_id=user_id,

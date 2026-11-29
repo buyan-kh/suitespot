@@ -44,7 +44,7 @@ def _reservation(db, user_id, price=200.00):
         check_out_date=date(2025, 8, 3),
         num_guests=1,
         total_price=price,
-        status="confirmed",
+        status="pending",
     )
     db.add(res)
     db.flush()
@@ -420,7 +420,7 @@ def test_http_apply_twice_returns_409(client, db_session):
 
 # Bug 3: cancelled booking cannot be redeemed against.
 
-@pytest.mark.parametrize("bad_status", ["cancelled", "completed"])
+@pytest.mark.parametrize("bad_status", ["cancelled", "completed", "confirmed"])
 def test_apply_on_closed_reservation_raises_not_redeemable(db_session, bad_status):
     """apply_redemption raises NotRedeemable for cancelled/completed reservations."""
     u = _user(db_session)
@@ -433,7 +433,7 @@ def test_apply_on_closed_reservation_raises_not_redeemable(db_session, bad_statu
         apply_redemption(db_session, user_id=u.id, reservation=res, points_requested=1000)
 
 
-@pytest.mark.parametrize("bad_status", ["cancelled", "completed"])
+@pytest.mark.parametrize("bad_status", ["cancelled", "completed", "confirmed"])
 def test_http_apply_on_closed_reservation_returns_409(client, db_session, bad_status):
     """HTTP: redeeming against a closed reservation → 409."""
     token = _register_and_login(client)
@@ -515,3 +515,57 @@ def test_reverse_points_earn_only_still_works(db_session):
     assert get_balance(db_session, user_id=u.id) == 200
     reverse_points(db_session, reservation=res)
     assert get_balance(db_session, user_id=u.id) == 0
+
+
+# ── redemption survives a modification ───────────────────────────────────────
+
+def test_modifying_a_booking_keeps_the_points_discount(db_session):
+    """Repricing must not silently cancel a redemption.
+
+    Regression test: modify overwrote total_price with the full repriced
+    amount, which undid the discount while leaving the points_redeemed ledger
+    row in place. The guest's points stayed spent AND they were charged the
+    full new total -- they paid twice for the same discount.
+    """
+    from datetime import timedelta
+    from app.services.modification import modify_reservation
+    from app.services.pricing import full_stay_total
+
+    u = _user(db_session, "mod_redeem@x.com")
+    res = _reservation(db_session, u.id, 600.00)
+    # The shared helper books in the past; modify refuses a started stay.
+    res.check_in_date = date.today() + timedelta(days=10)
+    res.check_out_date = date.today() + timedelta(days=13)
+    db_session.commit()
+
+    # Give the guest points and redeem some against this booking.
+    db_session.add(PointsLedger(user_id=u.id, reservation_id=res.id,
+                                delta=5000, reason="stay_earned"))
+    db_session.commit()
+    quote = apply_redemption(db_session, user_id=u.id, reservation=res,
+                             points_requested=1000)
+    discount = quote.dollar_discount
+    assert discount > 0
+    spent_before = get_balance(db_session, user_id=u.id)
+
+    # Move the stay by a day; this reprices the booking.
+    new_in = res.check_in_date + timedelta(days=1)
+    new_out = res.check_out_date + timedelta(days=1)
+    result = modify_reservation(
+        db_session, reservation_id=res.id, user_id=u.id,
+        check_in=new_in, check_out=new_out,
+    )
+
+    room = db_session.get(Room, res.room_id)
+    undiscounted = full_stay_total(room.price_per_night,
+                                   (new_out - new_in).days)
+
+    # The discount must still be reflected in what the guest owes...
+    assert result.new_total == undiscounted - discount, (
+        f"expected the {discount} discount to carry across the reprice; "
+        f"got {result.new_total} against an undiscounted {undiscounted}"
+    )
+    # ...and the points must stay spent exactly once, not twice.
+    assert get_balance(db_session, user_id=u.id) == spent_before
+    assert db_session.query(PointsLedger).filter_by(
+        reservation_id=res.id, reason="points_redeemed").count() == 1
