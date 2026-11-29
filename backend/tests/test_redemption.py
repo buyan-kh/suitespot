@@ -569,3 +569,83 @@ def test_modifying_a_booking_keeps_the_points_discount(db_session):
     assert get_balance(db_session, user_id=u.id) == spent_before
     assert db_session.query(PointsLedger).filter_by(
         reservation_id=res.id, reason="points_redeemed").count() == 1
+
+
+# ── breakdown and quote must both account for a redemption ───────────────────
+
+def test_breakdown_after_a_redemption_is_not_negative(db_session):
+    """A discounted total must not be inverted as if full_stay_total made it.
+
+    Regression test: the breakdown worked backwards from the post-discount
+    total, producing a NEGATIVE nightly rate (-8.23 on a stay booked at $100)
+    and a negative service fee. The discount is now added back before the
+    split and shown as its own line.
+    """
+    from app.routers.breakdown import (
+        _breakdown_from_stored_total, _is_fee_inclusive, _points_discount,
+    )
+    from app.services.pricing import money
+
+    from datetime import timedelta
+    u = _user(db_session, "bd_redeem@x.com")
+    res = _reservation(db_session, u.id, 464.80)
+    # Make it a realistic 3 nights at the room's $100 rate -> 464.80.
+    room = db_session.get(Room, res.room_id)
+    room.price_per_night = 100.00
+    res.check_in_date = date.today() + timedelta(days=10)
+    res.check_out_date = date.today() + timedelta(days=13)
+    db_session.add(PointsLedger(user_id=u.id, reservation_id=res.id,
+                                delta=50000, reason="stay_earned"))
+    db_session.commit()
+    apply_redemption(db_session, user_id=u.id, reservation=res,
+                     points_requested=40000)
+
+    nights = (res.check_out_date - res.check_in_date).days
+    stored = money(res.total_price)
+    discount = _points_discount(db_session, res.id)
+    gross = money(stored + discount)
+    room = db_session.get(Room, res.room_id)
+
+    assert discount > 0
+    assert _is_fee_inclusive(gross, nights, Decimal(str(room.price_per_night)))
+
+    rate, subtotal, fees, tax = _breakdown_from_stored_total(gross, nights)
+    assert rate > 0, f"nightly rate went negative: {rate}"
+    assert all(a >= 0 for _, a in fees), f"a fee line went negative: {fees}"
+    # subtotal + fees + tax - discount must equal what is actually charged
+    assert subtotal + sum(a for _, a in fees) + tax - discount == stored
+
+
+def test_quote_and_modify_agree_on_a_discounted_booking(db_session):
+    """The quote must carry the points discount, exactly as modify does.
+
+    Regression test: modify re-applied the discount after repricing but the
+    quote did not, so the preview overstated the new total by the discount
+    and the guest was shown one number then charged a lower one.
+    """
+    from datetime import timedelta
+    from app.requote.service import quote_change
+    from app.services.modification import modify_reservation
+
+    u = _user(db_session, "quote_redeem@x.com")
+    res = _reservation(db_session, u.id, 464.80)
+    res.check_in_date = date.today() + timedelta(days=10)
+    res.check_out_date = date.today() + timedelta(days=13)
+    db_session.add(PointsLedger(user_id=u.id, reservation_id=res.id,
+                                delta=50000, reason="stay_earned"))
+    db_session.commit()
+    apply_redemption(db_session, user_id=u.id, reservation=res,
+                     points_requested=10000)
+
+    new_in = res.check_in_date + timedelta(days=1)
+    new_out = res.check_out_date + timedelta(days=1)
+
+    q = quote_change(db_session, reservation_id=res.id, user_id=u.id,
+                     check_in=new_in, check_out=new_out)
+    result = modify_reservation(db_session, reservation_id=res.id,
+                                user_id=u.id, check_in=new_in,
+                                check_out=new_out)
+
+    assert q.proposed.total == result.new_total, (
+        f"quote said {q.proposed.total}, modify charged {result.new_total}"
+    )

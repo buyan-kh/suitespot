@@ -99,10 +99,19 @@ def confirm_payment(
     # UniqueConstraint on reservation_id + reason; second call is a no-op).
     if not result.already_confirmed:
         try:
-            # earn_points deliberately does not commit, so that the ledger row
-            # and the confirmed status land in one transaction. The caller
-            # commits — without this the row is never persisted and the guest
-            # silently earns nothing.
+            # earn_points does not commit, so the caller must. Without this
+            # commit the ledger row is flushed and never persisted, and the
+            # guest silently earns nothing.
+            #
+            # These are TWO separate commits, not one transaction.
+            # confirm_booking has already committed the confirmed status and
+            # the payment row by the time we get here, so the points land in a
+            # second transaction that can fail on its own. An earlier version
+            # of this comment claimed the two were atomic; they are not, and
+            # saying so hid the gap. Making them atomic means moving the award
+            # inside confirm_booking, which is a wider change than this PR
+            # should make unreviewed. Until then the except block below logs
+            # the loss so it is at least recoverable.
             earn_points(db, reservation=res)
             db.commit()
         except Exception:

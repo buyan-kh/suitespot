@@ -221,6 +221,20 @@ def quote_change(
     proposed_total = (
         full_stay_total(room.price_per_night, (new_out - new_in).days) if changed else current.total
     )
+
+    # Carry any points discount, exactly as modification.modify_reservation
+    # does. Without this the quote overstated the new total by the discount:
+    # modify re-applied it but the preview did not, so the guest was shown one
+    # number and charged a lower one. The quote exists to predict the action,
+    # so the two must use the same rule.
+    if changed:
+        from app.services.modification import _redeemed_discount
+
+        discount = _redeemed_discount(db, reservation.id)
+        if discount > 0:
+            proposed_total = money(
+                max(Decimal("0.00"), proposed_total - discount)
+            )
     proposed = Stay(room.id, new_in, new_out, new_guests, proposed_total)
 
     paid = _amount_paid(db, reservation.id)

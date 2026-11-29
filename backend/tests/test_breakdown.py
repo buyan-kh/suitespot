@@ -131,3 +131,66 @@ def test_breakdown_404_missing(client):
 def test_breakdown_requires_auth(client):
     r = client.get("/reservations/anything/breakdown")
     assert r.status_code == 401
+
+
+# ── legacy (pre-3.2.1) totals must not be given invented fee lines ────────────
+
+def test_a_legacy_bare_total_is_not_split_into_invented_fees(client, db_session):
+    """A pre-3.2.1 booking stores a bare subtotal, not a fee-inclusive total.
+
+    Regression test: the endpoint inverted it anyway and reported a $55.41
+    nightly rate for a stay actually booked at $100/night, plus service,
+    resort and cleaning lines the guest was never charged. The fee split is
+    not recoverable from a bare total, so the endpoint now says so instead of
+    inventing one.
+    """
+    from datetime import date
+    from sqlalchemy import select
+
+    token = _register_and_login(client, "legacy@x.com")
+    room = _seed(db_session)
+    user = db_session.execute(
+        select(User).where(User.email == "legacy@x.com")
+    ).scalar_one()
+
+    # 3 nights at the room's $100 rate, stored the old way: 3 x 100, no fees.
+    res = _make_reservation(
+        db_session, user.id, room.id,
+        date(2025, 6, 1), date(2025, 6, 4), 300.00,
+    )
+
+    body = client.get(f"/reservations/{res.id}/breakdown",
+                      headers={"Authorization": f"Bearer {token}"}).json()
+
+    assert body["fees_itemized"] is False
+    assert body["fees"] == []
+    assert body["rate_per_night"] == 100.00   # the rate actually booked
+    assert body["total"] == 300.00            # what the guest was charged
+    assert body["tax"] == 0.0
+
+
+def test_a_fee_inclusive_total_is_still_itemised(client, db_session):
+    """The legacy guard must not catch normal bookings."""
+    from datetime import date
+    from sqlalchemy import select
+
+    token = _register_and_login(client, "normal@x.com")
+    room = _seed(db_session)
+    user = db_session.execute(
+        select(User).where(User.email == "normal@x.com")
+    ).scalar_one()
+    res = _make_reservation(
+        db_session, user.id, room.id,
+        date(2025, 6, 1), date(2025, 6, 4), 464.80,
+    )
+
+    body = client.get(f"/reservations/{res.id}/breakdown",
+                      headers={"Authorization": f"Bearer {token}"}).json()
+
+    assert body["fees_itemized"] is True
+    assert body["rate_per_night"] == 100.00
+    assert len(body["fees"]) == 3
+    # and the lines must add up to the charge
+    assert round(
+        body["subtotal"] + sum(f["amount"] for f in body["fees"]) + body["tax"], 2
+    ) == body["total"]

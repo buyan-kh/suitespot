@@ -126,3 +126,84 @@ def test_balance_reflects_true_negative(db_session):
 def test_zero_balance_for_new_user(db_session):
     u = _user(db_session, "j@x.com")
     assert get_balance(db_session, user_id=u.id) == 0
+
+
+# ── savepoint / race tests ────────────────────────────────────────────────────
+# These cover the duplicate-insert path. Without them a broken savepoint passes
+# CI: the idempotency SELECT short-circuits before the INSERT in normal use, so
+# the IntegrityError branch is never reached by the other tests.
+
+def _stage_conflicting_row(db, res, reason, delta):
+    """Stage a duplicate row WITHOUT flushing it.
+
+    The test session uses autoflush=False, so an un-flushed row is invisible to
+    the service's idempotency SELECT but still flushes alongside the service's
+    own INSERT. That reproduces the real race -- SELECT finds nothing, then the
+    INSERT hits the unique constraint -- which a plain committed duplicate does
+    NOT do, because then the SELECT short-circuits and the INSERT never runs.
+    """
+    db.add(PointsLedger(user_id=res.user_id, reservation_id=res.id,
+                        delta=delta, reason=reason))
+
+
+def test_duplicate_earn_does_not_destroy_the_callers_transaction(db_session):
+    """A duplicate earn must roll back only its own insert.
+
+    Regression test: db.add() used to sit OUTSIDE begin_nested(). db.flush()
+    flushes the WHOLE session, so a failed flush marked the entire session for
+    rollback (PendingRollbackError) and the caller's pending work was lost --
+    exactly what the savepoint was meant to prevent. Verified to fail against
+    the old code and pass against the fix.
+    """
+    u = _user(db_session, "race1@x.com")
+    res = _reservation(db_session, u.id, 100.00)
+
+    _stage_conflicting_row(db_session, res, "stay_earned", 100)
+    pending = User(email="bystander1@x.com", hashed_password="x",
+                   first_name="By", last_name="Stander")
+    db_session.add(pending)
+
+    earn_points(db_session, reservation=res)
+
+    db_session.commit()  # raises PendingRollbackError if the savepoint is wrong
+    assert db_session.query(User).filter_by(email="bystander1@x.com").first() is not None
+    assert db_session.query(PointsLedger).filter_by(
+        reservation_id=res.id, reason="stay_earned").count() == 1
+
+
+def test_duplicate_reversal_does_not_destroy_the_callers_transaction(db_session):
+    u = _user(db_session, "race2@x.com")
+    res = _reservation(db_session, u.id, 100.00)
+    earn_points(db_session, reservation=res)
+    db_session.commit()
+
+    _stage_conflicting_row(db_session, res, "stay_reversed", -100)
+    pending = User(email="bystander2@x.com", hashed_password="x",
+                   first_name="By", last_name="Stander")
+    db_session.add(pending)
+
+    reverse_points(db_session, reservation=res)
+
+    db_session.commit()
+    assert db_session.query(User).filter_by(email="bystander2@x.com").first() is not None
+    assert db_session.query(PointsLedger).filter_by(
+        reservation_id=res.id, reason="stay_reversed").count() == 1
+
+
+# ── status gating ─────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("status,expected", [
+    ("confirmed", 100),
+    ("completed", 100),   # a finished stay has been paid for and must earn
+    ("pending", 0),
+    ("cancelled", 0),
+])
+def test_only_paid_stays_earn(db_session, status, expected):
+    u = _user(db_session, f"gate_{status}@x.com")
+    res = _reservation(db_session, u.id, 100.00)
+    res.status = status
+    db_session.commit()
+
+    earn_points(db_session, reservation=res)
+    db_session.commit()
+    assert get_balance(db_session, user_id=u.id) == expected
