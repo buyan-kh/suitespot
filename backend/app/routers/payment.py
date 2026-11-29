@@ -95,12 +95,19 @@ def confirm_payment(
     # UniqueConstraint on reservation_id + reason; second call is a no-op).
     if not result.already_confirmed:
         try:
+            # earn_points deliberately does not commit, so that the ledger row
+            # and the confirmed status land in one transaction. The caller
+            # commits — without this the row is never persisted and the guest
+            # silently earns nothing.
             earn_points(db, reservation=res)
+            db.commit()
         except Exception:
             # Points are a loyalty perk, not a payment blocker.  If the ledger
             # write fails for any reason (e.g. race condition, constraint hit),
-            # the payment is still confirmed and we swallow the error silently.
-            pass
+            # the payment is still confirmed and we swallow the error.
+            # Roll back first: without it the session stays in a failed
+            # transaction and reading res.id below would raise.
+            db.rollback()
 
     return {
         "reservation_id": res.id,

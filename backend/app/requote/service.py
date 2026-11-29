@@ -1,8 +1,9 @@
 """Re-quote a reservation for new dates, a new room or a new guest count (2.3.2).
 
 Read-only: nothing is written. The new stay is priced like a new booking, at
-the room's current nightly rate through stay_total() (the same function
+the room's current nightly rate through full_stay_total() (the same function
 place_hold uses), so a quote always equals what a fresh hold would store.
+That total includes fees and tax, not just rate x nights (US3.2, task 3.2.1).
 
 Change fees (US3.6) are not included yet; when they arrive they belong in
 _quote() next to `proposed_total`.
