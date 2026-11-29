@@ -98,6 +98,15 @@ def confirm_payment(
     # UniqueConstraint; second call is a no-op that returns existing row).
     if not result.already_confirmed:
         try:
+            # earn_points does not commit, so the caller must.
+            #
+            # These are TWO separate commits, not one transaction.
+            # confirm_booking has already committed the confirmed status and
+            # the payment row by the time we get here, so the points land in
+            # a second transaction that can fail on its own. Making them
+            # atomic means moving the award inside confirm_booking, which is
+            # a wider change than this PR should make unreviewed. Until then
+            # the except block below logs the loss so it is recoverable.
             earn_points(db, reservation=res)
             db.commit()
         except Exception:
