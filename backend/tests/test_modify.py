@@ -6,11 +6,11 @@ from app.models import Hotel, Payment, Reservation, Room, User
 from app.security import issue_tokens
 from app.services.availability import is_room_available
 from app.services.booking_availability import place_hold
-from app.services.pricing import stay_total
+from app.services.pricing import full_stay_total
 
 TODAY = datetime.now(timezone.utc).date()
 D = lambda n: TODAY + timedelta(days=n)
-IN, OUT = D(10), D(13)  # 3 nights x 100 = 300
+IN, OUT = D(10), D(13)  # 3 nights x $100 = $464.80 with fees+tax
 
 
 def make_user(db, email):
@@ -73,21 +73,22 @@ def test_change_dates_requotes_the_total(client, db_session, user, booking):
     assert response.status_code == 200
     body = response.json()
     assert (body["check_in"], body["check_out"]) == (D(20).isoformat(), D(25).isoformat())
-    assert body["total_price"] == 500.0 and body["changed"] is True
-    assert body["price_change"] == {"old_total": 300.0, "new_total": 500.0, "difference": 200.0}
+    assert body["total_price"] == 744.80 and body["changed"] is True  # full_stay_total(100,5)
+    assert body["price_change"] == {"old_total": 464.80, "new_total": 744.80, "difference": 280.0}
     row = stored(db_session, booking)
-    assert row.check_in_date == D(20) and float(row.total_price) == 500.0
+    assert row.check_in_date == D(20) and float(row.total_price) == 744.80
 
 
 def test_a_shorter_stay_costs_less(client, user, booking):
     body = patch(client, booking.id, auth(user), check_out=D(12)).json()
-    assert body["price_change"] == {"old_total": 300.0, "new_total": 200.0, "difference": -100.0}
+    # old=464.80, new=324.80 (2 nights), difference=-140.00
+    assert body["price_change"] == {"old_total": 464.80, "new_total": 324.80, "difference": -140.0}
 
 
 def test_sending_only_one_date_keeps_the_other(client, db_session, user, booking):
     body = patch(client, booking.id, auth(user), check_out=D(15)).json()
     assert body["check_in"] == IN.isoformat() and body["check_out"] == D(15).isoformat()
-    assert body["total_price"] == 500.0
+    assert body["total_price"] == 744.80  # full_stay_total(100,5)
 
 
 def test_dates_can_overlap_the_reservations_own_old_dates(client, user, booking):
@@ -99,7 +100,7 @@ def test_dates_can_overlap_the_reservations_own_old_dates(client, user, booking)
 
 def test_the_new_total_matches_what_verify_and_charge_will_use(client, db_session, user, booking):
     patch(client, booking.id, auth(user), check_in=D(20), check_out=D(24))
-    assert float(stored(db_session, booking).total_price) == float(stay_total(100, 4))
+    assert float(stored(db_session, booking).total_price) == float(full_stay_total(100, 4))
 
 
 # --- changing the room ------------------------------------------------------
@@ -108,14 +109,16 @@ def test_change_room_uses_the_new_rooms_price(client, db_session, user, booking)
     pricier = make_room(db_session, price=150, number="202")
     body = patch(client, booking.id, auth(user), room_id=pricier.id).json()
     assert body["room_id"] == pricier.id
-    assert body["price_change"] == {"old_total": 300.0, "new_total": 450.0, "difference": 150.0}
+    # old=464.80, new=full_stay_total(150,3)=649.60, diff=184.80
+    assert body["price_change"] == {"old_total": 464.80, "new_total": 649.60, "difference": 184.80}
     assert stored(db_session, booking).room_id == pricier.id
 
 
 def test_change_room_and_dates_together(client, db_session, user, booking):
     pricier = make_room(db_session, price=150, number="202")
     body = patch(client, booking.id, auth(user), room_id=pricier.id, check_in=D(30), check_out=D(32)).json()
-    assert body["total_price"] == 300.0 and body["room_id"] == pricier.id
+    # full_stay_total(150, 2) = 448.00
+    assert body["total_price"] == 448.0 and body["room_id"] == pricier.id
 
 
 def test_party_size_can_change(client, user, booking):
@@ -208,7 +211,7 @@ def test_fields_that_may_not_be_changed_are_refused(client, db_session, user, bo
     )
     assert response.status_code == 422
     row = stored(db_session, booking)
-    assert row.num_guests == 1 and row.status == "pending" and float(row.total_price) == 300.0
+    assert row.num_guests == 1 and row.status == "pending" and float(row.total_price) == 464.80
 
 
 @pytest.mark.parametrize("guests", [0, -1, 11, "two"])
@@ -304,12 +307,12 @@ def test_get_and_put_are_not_allowed(client, user, booking):
 # --- how a modified reservation fits the rest of the app --------------------
 
 def test_verify_total_follows_the_new_total(client, user, booking):
-    patch(client, booking.id, auth(user), check_in=D(20), check_out=D(25))  # 5 nights = 500
+    patch(client, booking.id, auth(user), check_in=D(20), check_out=D(25))  # 5 nights = 744.80
     url = f"/reservations/{booking.id}/verify-total"
-    assert client.post(url, json={"displayed_total": 500}, headers=auth(user)).status_code == 200
-    stale = client.post(url, json={"displayed_total": 300}, headers=auth(user))
+    assert client.post(url, json={"displayed_total": 744.80}, headers=auth(user)).status_code == 200
+    stale = client.post(url, json={"displayed_total": 464.80}, headers=auth(user))
     assert stale.status_code == 409
-    assert stale.json()["detail"][0]["ctx"]["expected_total"] == "500.00"
+    assert stale.json()["detail"][0]["ctx"]["expected_total"] == "744.80"
 
 
 def test_a_charge_must_match_the_new_total_not_the_old_one(db_session, client, user, booking):
@@ -318,9 +321,9 @@ def test_a_charge_must_match_the_new_total_not_the_old_one(db_session, client, u
     patch(client, booking.id, auth(user), check_in=D(20), check_out=D(25))
     db_session.expire_all()  # the PATCH ran in its own session, as every real request does
     with pytest.raises(AmountMismatch):
-        confirm_booking(db_session, reservation_id=booking.id, amount=300,
+        confirm_booking(db_session, reservation_id=booking.id, amount=464.80,
                         payment_method="card", transaction_id="txn_old")
-    result = confirm_booking(db_session, reservation_id=booking.id, amount=500,
+    result = confirm_booking(db_session, reservation_id=booking.id, amount=744.80,
                              payment_method="card", transaction_id="txn_new")
     assert result.reservation.status == "confirmed"
 
@@ -331,4 +334,5 @@ def test_my_reservations_shows_the_change(client, db_session, user, booking):
     groups = client.get("/me/reservations", headers=auth(user)).json()
     card = next(c for key in ("upcoming", "past", "cancelled") for c in groups[key] if c["id"] == booking.id)
     assert card["check_in"] == D(20).isoformat() and card["check_out"] == D(24).isoformat()
-    assert card["nights"] == 4 and card["total_price"] == 600.0 and card["room"]["id"] == pricier.id
+    # full_stay_total(150, 4) = 851.20
+    assert card["nights"] == 4 and card["total_price"] == 851.20 and card["room"]["id"] == pricier.id

@@ -34,7 +34,7 @@ from app.services.booking_availability import (
     RoomUnavailable,
     release_expired_holds,
 )
-from app.services.pricing import money, stay_total
+from app.services.pricing import full_stay_total, money
 from app.services.stay_overlap import find_overlapping_stay
 
 MODIFIABLE_STATUSES = ("pending", "confirmed")
@@ -219,7 +219,9 @@ def modify_reservation(
 
     reservation.status = original_status
 
-    new_total = stay_total(
+    # Use full_stay_total so the repriced total includes all fees + tax,
+    # matching what booking_availability.place_hold stores (3.2.1 / 3.2.2).
+    new_total = full_stay_total(
         room.price_per_night,
         (new_out - new_in).days,
     )
