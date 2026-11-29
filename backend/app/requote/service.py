@@ -229,12 +229,22 @@ def quote_change(
     # subtotal and is grandfathered onto the bare basis so that moving a date
     # does not pull the guest into a fee regime that did not exist when they
     # booked. The quote exists to predict the action, so the rule must match.
+    from app.services.modification import _redeemed_discount
+
     old_nights = (
         reservation.check_out_date - reservation.check_in_date
     ).days
     old_room = db.get(Room, reservation.room_id)
+
+    # Add any points discount back before classifying, for the same reason
+    # modification does: the stored total on a discounted booking is the
+    # post-discount amount, which full_stay_total never produced, so
+    # classifying it directly mislabels a modern booking as legacy.
+    discount = _redeemed_discount(db, reservation.id)
+    gross_old_total = money(Decimal(str(reservation.total_price)) + discount)
+
     was_fee_inclusive = is_fee_inclusive_total(
-        reservation.total_price,
+        gross_old_total,
         old_nights,
         old_room.price_per_night if old_room is not None else None,
     )
