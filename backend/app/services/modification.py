@@ -34,7 +34,12 @@ from app.services.booking_availability import (
     RoomUnavailable,
     release_expired_holds,
 )
-from app.services.pricing import full_stay_total, money
+from app.services.pricing import (
+    full_stay_total,
+    is_fee_inclusive_total,
+    money,
+    stay_total,
+)
 from app.services.stay_overlap import find_overlapping_stay
 
 MODIFIABLE_STATUSES = ("pending", "confirmed")
@@ -70,9 +75,9 @@ class Modification:
 def _redeemed_discount(db: Session, reservation_id: str) -> Decimal:
     """Dollar value of points already redeemed against this reservation.
 
-    Returns 0.00 when nothing was redeemed, or when the points feature is not
-    present on this branch (the import is local and guarded so that
-    modification.py keeps working without the loyalty module).
+    Returns 0.00 when nothing was redeemed, or when the loyalty feature is not
+    present on this branch (the import is local and guarded so this module
+    keeps working without it).
     """
     try:
         from app.models.points import PointsLedger
@@ -244,23 +249,45 @@ def modify_reservation(
 
     reservation.status = original_status
 
-    # Use full_stay_total so the repriced total includes all fees + tax,
-    # matching what booking_availability.place_hold stores (3.2.1 / 3.2.2).
-    new_total = full_stay_total(
+    # Price the new stay on the SAME basis the booking was made on.
+    #
+    # Normally that is full_stay_total, matching what place_hold stores
+    # (3.2.1 / 3.2.2). But a booking made before 3.2.1 stores a bare subtotal,
+    # and repricing it with fees pulled the guest into a fee regime that did
+    # not exist when they booked: moving a 3-night $300 stay by one day added
+    # $164.80 they never agreed to, just for changing a date. Those bookings
+    # stay on the bare basis -- they are grandfathered, not re-tariffed.
+    #
+    # The old total is measured against the CURRENT nights/rate it was booked
+    # at, not the new ones, because that is what tells us which regime wrote it.
+    old_nights = (reservation.check_out_date - reservation.check_in_date).days
+    old_room = db.get(Room, reservation.room_id)
+
+    # Add any points discount back before classifying. The stored total on a
+    # discounted booking is the post-discount amount, which full_stay_total
+    # never produced, so classifying it directly mislabels a perfectly modern
+    # booking as legacy and drops it onto the bare basis.
+    discount = _redeemed_discount(db, reservation.id)
+    gross_old_total = money(Decimal(str(reservation.total_price)) + discount)
+
+    was_fee_inclusive = is_fee_inclusive_total(
+        gross_old_total,
+        old_nights,
+        old_room.price_per_night if old_room is not None else None,
+    )
+
+    price_for_stay = full_stay_total if was_fee_inclusive else stay_total
+    new_total = price_for_stay(
         room.price_per_night,
         (new_out - new_in).days,
     )
 
-    # Carry any points discount across the reprice.
-    #
-    # Repricing used to overwrite total_price outright, which silently undid
-    # the discount while leaving the points_redeemed ledger row in place: the
-    # guest's points stayed spent AND they were billed the full new total.
-    # The redemption is still valid against the rebooked stay, so re-apply it.
-    # Capped at the new total so a cheaper stay can never produce a negative
-    # amount due; the ledger is unchanged, so the points stay spent exactly
-    # once and a later cancellation still reverses them in full.
-    discount = _redeemed_discount(db, reservation.id)
+    # Carry the discount across the reprice. Repricing used to overwrite
+    # total_price outright, which silently undid the discount while leaving
+    # the points_redeemed ledger row in place: the guest's points stayed spent
+    # AND they were billed the full new total. Capped at the new total so a
+    # cheaper stay cannot go negative. The ledger is unchanged, so the points
+    # stay spent exactly once and a later cancellation still reverses them.
     if discount > 0:
         new_total = money(max(Decimal("0.00"), new_total - discount))
 

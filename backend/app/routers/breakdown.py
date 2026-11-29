@@ -19,7 +19,12 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies.auth import get_current_user
 from app.models import Reservation, Room, User
-from app.services.pricing import _FEE_RULES, _TAX_RATE, money
+from app.services.pricing import (
+    _FEE_RULES,
+    _TAX_RATE,
+    is_fee_inclusive_total,
+    money,
+)
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
@@ -66,53 +71,6 @@ def _points_discount(db: Session, reservation_id: str) -> Decimal:
     if not spent:
         return Decimal("0.00")
     return money(Decimal(abs(int(spent))) / Decimal(POINTS_PER_DOLLAR))
-
-
-def _is_fee_inclusive(total: Decimal, nights: int, room_rate: Decimal) -> bool:
-    """Was this total produced by full_stay_total, or is it a bare subtotal?
-
-    This cannot be decided from the number alone -- full_stay_total maps onto
-    a continuous range, so many bare subtotals are also valid fee-inclusive
-    totals for some other rate. The room's own nightly rate is the external
-    evidence that settles it.
-
-    Two signals, either of which rules a total OUT:
-
-    1. The back-calculated subtotal is <= 0. A total below the fixed fees
-       (resort + cleaning, plus tax) cannot have come from full_stay_total at
-       any positive rate. This is what a points-discounted total looks like,
-       and inverting one produced a NEGATIVE nightly rate and negative fees.
-
-    2. total / nights lands exactly on the room's current nightly rate. A
-       fee-inclusive total essentially never does, because it carries roughly
-       33% in fees and tax on top; a legacy bare total does so by definition.
-       This is what a pre-3.2.1 paid booking looks like, and inverting one
-       invented a $55.41/night rate for a stay booked at $100.
-    """
-    if nights <= 0:
-        return False
-
-    tax_factor = Decimal("1") + _TAX_RATE
-    night_total = Decimal("0")
-    flat_total = Decimal("0")
-    pct_factor = Decimal("1")
-    for _label, kind, value in _FEE_RULES:
-        if kind == "pct":
-            pct_factor += value
-        elif kind == "night":
-            night_total += value * nights
-        else:
-            flat_total += value
-
-    pre_tax = total / tax_factor
-    subtotal = (pre_tax - night_total - flat_total) / pct_factor
-    if subtotal <= 0:
-        return False
-
-    if room_rate and money(total / nights) == money(room_rate):
-        return False
-
-    return True
 
 
 def _breakdown_from_stored_total(
@@ -219,7 +177,7 @@ def get_breakdown(
     room = db.get(Room, reservation.room_id)
     room_rate = Decimal(str(room.price_per_night)) if room is not None else Decimal("0")
 
-    if not _is_fee_inclusive(gross_total, nights, room_rate):
+    if not is_fee_inclusive_total(gross_total, nights, room_rate):
         # Pre-3.2.1 booking: total_price is a bare subtotal, and the fee split
         # is simply not recoverable. Report the real charge instead of
         # fabricating fee lines (this used to invent a $55.41/night rate for a

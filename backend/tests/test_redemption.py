@@ -582,8 +582,9 @@ def test_breakdown_after_a_redemption_is_not_negative(db_session):
     split and shown as its own line.
     """
     from app.routers.breakdown import (
-        _breakdown_from_stored_total, _is_fee_inclusive, _points_discount,
+        _breakdown_from_stored_total, _points_discount,
     )
+    from app.services.pricing import is_fee_inclusive_total
     from app.services.pricing import money
 
     from datetime import timedelta
@@ -607,7 +608,7 @@ def test_breakdown_after_a_redemption_is_not_negative(db_session):
     room = db_session.get(Room, res.room_id)
 
     assert discount > 0
-    assert _is_fee_inclusive(gross, nights, Decimal(str(room.price_per_night)))
+    assert is_fee_inclusive_total(gross, nights, Decimal(str(room.price_per_night)))
 
     rate, subtotal, fees, tax = _breakdown_from_stored_total(gross, nights)
     assert rate > 0, f"nightly rate went negative: {rate}"
