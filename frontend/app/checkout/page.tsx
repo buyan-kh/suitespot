@@ -1,8 +1,8 @@
 'use client';
-
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import ArchitecturalFrame from '@/components/layout/ArchitecturalFrame';
 import RequireAuth from '@/components/auth/RequireAuth';
 import PriceBreakdown from '@/components/checkout/PriceBreakdown';
 import CancellationPolicy from '@/components/policy/CancellationPolicy';
@@ -15,13 +15,14 @@ import {
   ArrowRight,
   Clock,
   Sparkles,
-  ImageOff,
   Copy,
   Check,
-  User,
   Mail,
   Phone,
 } from 'lucide-react';
+
+const WOOD_SLAT_BG =
+  'https://slats.co/cdn/shop/collections/wood-slat-acoustic-panels-394065.jpg?v=1782954344&width=2048';
 
 type ReservationCard = {
   id: string;
@@ -100,7 +101,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
         if (!res.ok) throw new Error(`Could not load reservation (HTTP ${res.status}).`);
         const data = await res.json();
         if (cancelled) return;
-
         const all: ReservationCard[] = [
           ...(data.upcoming || []),
           ...(data.past || []),
@@ -117,7 +117,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           setLoadError(`This reservation is ${match.status} and cannot be paid.`);
           return;
         }
-
         const nights = Math.max(1, match.nights);
         const nightlyRate = Math.round((match.total_price / nights) * 100) / 100;
         setReservation({
@@ -233,7 +232,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
           ? `sandbox_${crypto.randomUUID()}`
           : `sandbox_${reservation.id}_${Date.now()}`;
-
       const chargeRes = await authFetch(
         `/reservations/${encodeURIComponent(reservation.id)}/confirm`,
         {
@@ -260,7 +258,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
         setPaymentError(msg);
         return;
       }
-
       setIsPaid(true);
     } catch {
       setPaymentError("Can't reach the payment server right now. Please try again.");
@@ -299,7 +296,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
   // Confirmation View
   if (isPaid) {
     return (
-      <main className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
+      <main className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center space-y-6">
         <div className="flex justify-center">
           <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center">
             <CheckCircle2 className="w-10 h-10 text-emerald-600" />
@@ -379,11 +376,17 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
 
   // Checkout View
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-8 text-ink">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-6">
-        <div>
+    <main className="px-4 sm:px-8 lg:px-12 py-10 space-y-8 text-ink">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 bg-accent" />
+            <span className="text-[11px] font-black uppercase tracking-[0.2em] text-muted">
+              STEP 02 OF 03 · RESERVATION
+            </span>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Confirm &amp; Pay</h1>
-          <p className="text-xs text-muted font-medium mt-1">
+          <p className="text-xs text-muted font-medium">
             Provide guest information and complete payment to confirm your booking
           </p>
         </div>
@@ -417,12 +420,11 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
             <div className="bg-surface border border-line rounded-card p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-muted" />
+                  <span className="text-sm font-black tracking-wider text-muted">01 /</span>
                   <h2 className="text-sm font-bold uppercase tracking-wider text-ink">Guest Information</h2>
                 </div>
                 <span className="text-xs text-muted">Primary Guest</span>
               </div>
-
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label htmlFor="fullName" className="text-xs font-bold text-muted uppercase tracking-wider">
@@ -441,7 +443,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                   />
                   {errors.fullName && <p className="text-xs text-danger font-medium">{errors.fullName}</p>}
                 </div>
-
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label htmlFor="email" className="text-xs font-bold text-muted uppercase tracking-wider">
@@ -463,7 +464,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                     </div>
                     {errors.email && <p className="text-xs text-danger font-medium">{errors.email}</p>}
                   </div>
-
                   <div className="space-y-1.5">
                     <label htmlFor="phone" className="text-xs font-bold text-muted uppercase tracking-wider">
                       Phone Number
@@ -481,7 +481,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                     </div>
                   </div>
                 </div>
-
                 <div className="space-y-1.5">
                   <label htmlFor="specialRequests" className="text-xs font-bold text-muted uppercase tracking-wider">
                     Special Requests <span className="text-[10px] lowercase text-muted font-normal">(optional)</span>
@@ -502,7 +501,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
             <div className="bg-surface border border-line rounded-card p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-muted" />
+                  <span className="text-sm font-black tracking-wider text-muted">02 /</span>
                   <h2 className="text-sm font-bold uppercase tracking-wider text-ink">Payment Method</h2>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted">
@@ -510,7 +509,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                   <span>256-bit SSL encrypted</span>
                 </div>
               </div>
-
               <div className="space-y-1.5">
                 <label htmlFor="billingName" className="text-xs font-bold text-muted uppercase tracking-wider">
                   Cardholder Name
@@ -532,7 +530,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                   <p className="text-xs text-danger font-medium">{errors.cardholderName}</p>
                 )}
               </div>
-
               <div className="space-y-1.5">
                 <label htmlFor="accNum" className="text-xs font-bold text-muted uppercase tracking-wider">
                   Card Number
@@ -556,7 +553,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                   <p className="text-xs text-danger font-medium">{errors.cardNumber}</p>
                 )}
               </div>
-
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="expiry" className="text-xs font-bold text-muted uppercase tracking-wider">
@@ -574,7 +570,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                   />
                   {errors.expiry && <p className="text-xs text-danger font-medium">{errors.expiry}</p>}
                 </div>
-
                 <div className="space-y-1.5">
                   <label htmlFor="cvc" className="text-xs font-bold text-muted uppercase tracking-wider">
                     CVC
@@ -591,7 +586,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                   />
                   {errors.cvc && <p className="text-xs text-danger font-medium">{errors.cvc}</p>}
                 </div>
-
                 <div className="space-y-1.5">
                   <label htmlFor="postalCode" className="text-xs font-bold text-muted uppercase tracking-wider">
                     ZIP Code
@@ -646,9 +640,21 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
               className="h-44 w-full rounded-card border border-line object-cover"
             />
           ) : (
-            <div className="h-44 w-full rounded-card border border-line bg-surface-muted flex flex-col items-center justify-center text-muted gap-2">
-              <ImageOff className="w-6 h-6 stroke-1" />
-              <span className="text-xs font-medium">Photo preview unavailable</span>
+            <div
+              className="relative h-32 w-full overflow-hidden rounded-card border border-line"
+              style={{
+                backgroundImage: `url('${WOOD_SLAT_BG}')`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            >
+              <div className="absolute inset-0 bg-ink/55 flex flex-col justify-end p-4 text-white">
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">
+                  LikeHome Curated Stay
+                </span>
+                <p className="text-sm font-bold truncate">{reservation.hotelName}</p>
+                <p className="text-xs text-white/80 capitalize truncate">{reservation.roomTitle}</p>
+              </div>
             </div>
           )}
 
@@ -692,7 +698,6 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
 function CheckoutRouter() {
   const searchParams = useSearchParams();
   const reservationId = searchParams.get('reservationId') || '';
-
   if (!reservationId) {
     return (
       <main className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
@@ -708,16 +713,17 @@ function CheckoutRouter() {
       </main>
     );
   }
-
   return <CheckoutContent key={reservationId} reservationId={reservationId} />;
 }
 
 export default function CheckoutPage() {
   return (
     <RequireAuth>
-      <Suspense fallback={<div className="p-12 text-center text-muted">Loading checkout…</div>}>
-        <CheckoutRouter />
-      </Suspense>
+      <ArchitecturalFrame step="02" railLabel="SECURE CHECKOUT">
+        <Suspense fallback={<div className="p-12 text-center text-muted">Loading checkout…</div>}>
+          <CheckoutRouter />
+        </Suspense>
+      </ArchitecturalFrame>
     </RequireAuth>
   );
 }
