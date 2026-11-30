@@ -38,7 +38,7 @@ router = APIRouter(prefix="/reservations", tags=["payment"])
 
 
 class ConfirmPaymentBody(BaseModel):
-    amount: float = Field(..., gt=0, description="Amount charged in dollars (must match reservation total).")
+    amount: float = Field(..., ge=0, description="Amount charged in dollars (must match reservation total).")
     payment_method: str = Field(..., min_length=1, max_length=50, description="e.g. 'card', 'paypal'")
     transaction_id: str = Field(..., min_length=1, max_length=255, description="Provider-issued transaction ID.")
 
