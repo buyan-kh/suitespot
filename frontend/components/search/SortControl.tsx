@@ -8,7 +8,6 @@ export const SORT_OPTIONS = [
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
   { value: "rating", label: "Guest rating" },
-  { value: "distance", label: "Distance" },
 ] as const;
 
 export type SortValue = (typeof SORT_OPTIONS)[number]["value"];

@@ -20,6 +20,10 @@ type SearchBarProps = {
 };
 
 const today = () => new Date().toLocaleDateString("en-CA");
+const addDays = (iso: string, days: number) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, (d || 1) + days).toLocaleDateString("en-CA");
+};
 const noopSubscribe = () => () => {};
 const demoDestinations = [
   "Atlanta",
@@ -50,8 +54,8 @@ export default function SearchBar({ defaultValues, onSearch, className }: Search
   const [destination, setDestination] = useState(defaultValues?.destination ?? "");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
-  const [checkIn, setCheckIn] = useState(defaultValues?.checkIn ?? "2026-11-21");
-  const [checkOut, setCheckOut] = useState(defaultValues?.checkOut ?? "2026-11-24");
+  const [checkIn, setCheckIn] = useState(() => defaultValues?.checkIn || today());
+  const [checkOut, setCheckOut] = useState(() => defaultValues?.checkOut || addDays(today(), 1));
   const [adults, setAdults] = useState(defaultValues?.adults ?? 2);
   const [children, setChildren] = useState(defaultValues?.children ?? 0);
   

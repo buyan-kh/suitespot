@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
   ArrowUpRight, 
   Heart, 
@@ -171,9 +172,12 @@ export default function Home() {
               YOUR KIND OF PLACE.
             </h2>
 
-            <button className="inline-flex items-center gap-2 bg-ink hover:bg-primary-hover text-white font-bold text-sm px-6 py-3.5 rounded-control transition-all shrink-0">
+            <Link
+              href="/hotels"
+              className="inline-flex items-center gap-2 bg-ink hover:bg-primary-hover text-white font-bold text-sm px-6 py-3.5 rounded-control transition-all shrink-0"
+            >
               Explore all hotels <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -275,9 +279,12 @@ export default function Home() {
             <p className="text-lg lg:text-xl font-medium leading-relaxed">
               A room you&apos;ll love. A place you&apos;ll remember. Let&apos;s find yours.
             </p>
-            <button className="inline-flex items-center gap-3 bg-ink hover:bg-primary-hover text-white font-bold text-sm px-8 py-4 rounded-control transition-all shadow-md">
+            <Link
+              href="/hotels"
+              className="inline-flex items-center gap-3 bg-ink hover:bg-primary-hover text-white font-bold text-sm px-8 py-4 rounded-control transition-all shadow-md"
+            >
               Find your perfect stay <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </Link>
           </div>
         </div>
       </section>

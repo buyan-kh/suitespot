@@ -14,6 +14,7 @@ from typing import Literal, get_args
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.amenities.models import Amenity, HotelAmenity
 from app.models import Hotel, Reservation, Room
 from app.services.distance import Origin, sort_by_distance
 
@@ -76,6 +77,7 @@ def find_available_hotels(
     max_price: float | None = None,
     min_stars: int | None = None,
     room_type: str | None = None,
+    amenities: list[str] | None = None,
     origin: Origin | None = None,
 ) -> list[dict]:
     """Hotels with at least one free room that fits the party for the dates.
@@ -121,6 +123,21 @@ def find_available_hotels(
         stmt = stmt.where(Hotel.star_rating >= min_stars)
     if room_type is not None:
         stmt = stmt.where(Room.room_type == room_type)
+    if amenities:
+        for item in amenities:
+            key = item.strip().lower()
+            if not key:
+                continue
+            stmt = stmt.where(
+                exists().where(
+                    HotelAmenity.hotel_id == Hotel.id,
+                    Amenity.id == HotelAmenity.amenity_id,
+                    or_(
+                        func.lower(Amenity.name) == key,
+                        func.lower(Amenity.slug) == key,
+                    ),
+                )
+            )
     if sort != "distance":
         stmt = stmt.limit(limit).offset(offset)
     rows = [{**row, "from_price": float(row["from_price"])} for row in db.execute(stmt).mappings()]
