@@ -21,6 +21,7 @@ CITY_CENTRES: dict[str, tuple[float, float]] = {
     "san francisco": (37.7749, -122.4194),
     "miami": (25.7617, -80.1918),
     "new york": (40.7128, -74.0060),
+    "los angeles": (34.0522, -118.2437),
 }
 
 Origin = tuple[float, float]

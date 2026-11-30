@@ -68,5 +68,56 @@
       {"room_number": "11", "room_type": "single", "price_per_night": 99.00, "max_guests": 1},
       {"room_number": "12", "room_type": "double", "price_per_night": 139.00, "member_price_per_night": 125.00, "max_guests": 2}
     ]
+  },
+  {
+    "name": "Hotel Figueroa",
+    "description": "Historic downtown Los Angeles hotel near the convention center. SuiteSpot room availability and rates are simulated for this demo.",
+    "address": "939 S. Figueroa Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90015",
+    "latitude": 34.0460,
+    "longitude": -118.2625,
+    "star_rating": 4,
+    "amenities": ["Pool", "Restaurant"],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189.00, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 289.00, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "InterContinental Los Angeles Downtown",
+    "description": "Downtown Los Angeles hotel on Wilshire Boulevard. SuiteSpot room availability and rates are simulated for this demo.",
+    "address": "900 Wilshire Boulevard",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90017",
+    "latitude": 34.0501,
+    "longitude": -118.2600,
+    "star_rating": 5,
+    "amenities": ["Restaurant"],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 249.00, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 369.00, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt House LA - University Medical Center",
+    "description": "Extended-stay hotel near the USC Health Sciences Campus. SuiteSpot room availability and rates are simulated for this demo.",
+    "address": "2200 E Trojan Way",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90033",
+    "latitude": 34.0601,
+    "longitude": -118.2090,
+    "star_rating": 3,
+    "amenities": ["Breakfast included", "Pool"],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 149.00, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 219.00, "max_guests": 4}
+    ]
   }
 ]
