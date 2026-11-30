@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ArchitecturalFrame from '@/components/layout/ArchitecturalFrame';
 import RequireAuth from '@/components/auth/RequireAuth';
-import PriceBreakdown from '@/components/checkout/PriceBreakdown';
+import PriceBreakdown, { type PriceLine } from '@/components/checkout/PriceBreakdown';
 import CancellationPolicy from '@/components/policy/CancellationPolicy';
 import { authFetch } from '@/lib/auth';
 import {
@@ -20,9 +20,6 @@ import {
   Mail,
   Phone,
 } from 'lucide-react';
-
-const WOOD_SLAT_BG =
-  'https://slats.co/cdn/shop/collections/wood-slat-acoustic-panels-394065.jpg?v=1782954344&width=2048';
 
 type ReservationCard = {
   id: string;
@@ -41,6 +38,16 @@ type ReservationCard = {
   total_price: number;
   amount_paid: number;
   hold_expires_at: string | null;
+};
+
+type BreakdownResponse = {
+  rate_per_night: number;
+  nights: number;
+  subtotal: number;
+  fees: PriceLine[];
+  tax: number;
+  total: number;
+  fees_itemized: boolean;
 };
 
 type ReservationDetail = {
@@ -64,6 +71,7 @@ function computeSecondsLeft(expiresAt: string | null): number {
 
 function CheckoutContent({ reservationId }: { reservationId: string }) {
   const [reservation, setReservation] = useState<ReservationDetail | null>(null);
+  const [breakdown, setBreakdown] = useState<BreakdownResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [paymentError, setPaymentError] = useState('');
@@ -97,10 +105,17 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
     let cancelled = false;
     async function loadReservation() {
       try {
-        const res = await authFetch('/me/reservations');
+        const [res, breakdownRes] = await Promise.all([
+          authFetch('/me/reservations'),
+          authFetch(`/reservations/${encodeURIComponent(reservationId)}/breakdown`),
+        ]);
         if (!res.ok) throw new Error(`Could not load reservation (HTTP ${res.status}).`);
         const data = await res.json();
+        const breakdownData: BreakdownResponse | null = breakdownRes.ok
+          ? await breakdownRes.json().catch(() => null)
+          : null;
         if (cancelled) return;
+
         const all: ReservationCard[] = [
           ...(data.upcoming || []),
           ...(data.past || []),
@@ -117,8 +132,13 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           setLoadError(`This reservation is ${match.status} and cannot be paid.`);
           return;
         }
-        const nights = Math.max(1, match.nights);
-        const nightlyRate = Math.round((match.total_price / nights) * 100) / 100;
+
+        const nights = Math.max(1, breakdownData?.nights ?? match.nights);
+        const totalPrice = breakdownData?.total ?? match.total_price;
+        const nightlyRate =
+          breakdownData?.rate_per_night ?? Math.round((totalPrice / nights) * 100) / 100;
+
+        setBreakdown(breakdownData);
         setReservation({
           id: match.id,
           hotelName: match.hotel.name,
@@ -128,7 +148,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           checkOut: match.check_out,
           nights,
           nightlyRate,
-          totalPrice: match.total_price,
+          totalPrice,
           holdExpiresAt: match.hold_expires_at,
         });
         setTimeLeft(computeSecondsLeft(match.hold_expires_at));
@@ -195,13 +215,15 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
     setPaymentError('');
     setIsProcessing(true);
     try {
+      const currentTotal = breakdown?.total ?? reservation.totalPrice;
+
       // Step 1: Verify displayed total matches backend before charging (Task 3.2.2)
       const verifyRes = await authFetch(
         `/reservations/${encodeURIComponent(reservation.id)}/verify-total`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ displayed_total: reservation.totalPrice }),
+          body: JSON.stringify({ displayed_total: currentTotal }),
         }
       );
       if (!verifyRes.ok) {
@@ -209,12 +231,23 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
         const detail = Array.isArray(vBody?.detail) ? vBody.detail[0] : null;
         if (detail?.type === 'total_mismatch' && detail?.ctx?.expected_total) {
           const updatedTotal = Number(detail.ctx.expected_total);
+          const refreshedRes = await authFetch(
+            `/reservations/${encodeURIComponent(reservation.id)}/breakdown`
+          );
+          const refreshedBreakdown: BreakdownResponse | null = refreshedRes.ok
+            ? await refreshedRes.json().catch(() => null)
+            : null;
+          if (refreshedBreakdown) {
+            setBreakdown(refreshedBreakdown);
+          }
           setReservation((prev) =>
             prev
               ? {
                   ...prev,
-                  totalPrice: updatedTotal,
-                  nightlyRate: Math.round((updatedTotal / prev.nights) * 100) / 100,
+                  totalPrice: refreshedBreakdown?.total ?? updatedTotal,
+                  nightlyRate:
+                    refreshedBreakdown?.rate_per_night ??
+                    Math.round((updatedTotal / prev.nights) * 100) / 100,
                 }
               : prev
           );
@@ -238,7 +271,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            amount: reservation.totalPrice,
+            amount: currentTotal,
             payment_method: 'card',
             transaction_id: transactionId,
           }),
@@ -292,6 +325,11 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
       </main>
     );
   }
+
+  const displayTotal = breakdown?.total ?? reservation.totalPrice;
+  const displayFees: PriceLine[] = breakdown?.fees ?? [];
+  const displayTaxes: PriceLine[] =
+    breakdown && breakdown.tax > 0 ? [{ label: 'Taxes', amount: breakdown.tax }] : [];
 
   // Confirmation View
   if (isPaid) {
@@ -353,7 +391,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           </div>
           <div className="flex justify-between items-center text-sm pt-1">
             <span className="text-muted">Total Paid</span>
-            <span className="text-xl font-bold text-ink">${reservation.totalPrice.toFixed(2)}</span>
+            <span className="text-xl font-bold text-ink">${displayTotal.toFixed(2)}</span>
           </div>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
@@ -622,7 +660,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                 <span>Verifying &amp; charging…</span>
               ) : (
                 <>
-                  <span>Pay ${reservation.totalPrice.toFixed(2)} &amp; Confirm Booking</span>
+                  <span>Pay ${displayTotal.toFixed(2)} &amp; Confirm Booking</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -632,30 +670,13 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
 
         {/* Right Column: Sticky Summary & Price Breakdown (5 Cols) */}
         <aside className="lg:col-span-5 bg-surface border border-line rounded-card p-6 space-y-6 sticky top-6 shadow-sm">
-          {reservation.imageUrl ? (
+          {reservation.imageUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={reservation.imageUrl}
               alt={reservation.hotelName}
               className="h-44 w-full rounded-card border border-line object-cover"
             />
-          ) : (
-            <div
-              className="relative h-32 w-full overflow-hidden rounded-card border border-line"
-              style={{
-                backgroundImage: `url('${WOOD_SLAT_BG}')`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
-            >
-              <div className="absolute inset-0 bg-ink/55 flex flex-col justify-end p-4 text-white">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">
-                  LikeHome Curated Stay
-                </span>
-                <p className="text-sm font-bold truncate">{reservation.hotelName}</p>
-                <p className="text-xs text-white/80 capitalize truncate">{reservation.roomTitle}</p>
-              </div>
-            </div>
           )}
 
           <div className="space-y-1">
@@ -680,14 +701,16 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
 
           <div className="pt-2">
             <PriceBreakdown
-              nightlyRate={reservation.nightlyRate}
-              nights={reservation.nights}
-              total={reservation.totalPrice}
+              nightlyRate={breakdown?.rate_per_night ?? reservation.nightlyRate}
+              nights={breakdown?.nights ?? reservation.nights}
+              fees={displayFees}
+              taxes={displayTaxes}
+              total={displayTotal}
             />
           </div>
 
           <div className="pt-2 border-t border-line">
-            <CancellationPolicy checkIn={reservation.checkIn} total={reservation.totalPrice} />
+            <CancellationPolicy checkIn={reservation.checkIn} total={displayTotal} />
           </div>
         </aside>
       </div>
