@@ -6,6 +6,7 @@ import ArchitecturalFrame from '@/components/layout/ArchitecturalFrame';
 import RequireAuth from '@/components/auth/RequireAuth';
 import PriceBreakdown, { type PriceLine } from '@/components/checkout/PriceBreakdown';
 import CancellationPolicy from '@/components/policy/CancellationPolicy';
+import PointsEarned from '@/components/rewards/PointsEarned';
 import { authFetch } from '@/lib/auth';
 import {
   ShieldCheck,
@@ -19,6 +20,7 @@ import {
   Check,
   Mail,
   Phone,
+  Award,
 } from 'lucide-react';
 
 type ReservationCard = {
@@ -50,6 +52,17 @@ type BreakdownResponse = {
   fees_itemized: boolean;
 };
 
+type RedemptionQuote = {
+  points_requested: number;
+  points_applied: number;
+  dollar_discount: number;
+  new_total: number;
+  balance_before: number;
+  balance_after: number;
+  points_per_dollar: number;
+  min_redemption_points: number;
+};
+
 type ReservationDetail = {
   id: string;
   hotelName: string;
@@ -63,10 +76,23 @@ type ReservationDetail = {
   holdExpiresAt: string | null;
 };
 
+const POINTS_PER_DOLLAR = 100;
+const MIN_REDEMPTION_POINTS = 500;
+
 function computeSecondsLeft(expiresAt: string | null): number {
   if (!expiresAt) return 15 * 60;
   const diff = Math.floor((Date.parse(expiresAt) - Date.now()) / 1000);
   return Math.max(0, diff);
+}
+
+function extractApiError(body: unknown, fallback: string): string {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  if (Array.isArray(detail) && typeof detail[0]?.msg === 'string') return detail[0].msg;
+  if (typeof detail === 'string') return detail;
+  if (detail && typeof (detail as { message?: unknown }).message === 'string') {
+    return String((detail as { message: string }).message);
+  }
+  return fallback;
 }
 
 function CheckoutContent({ reservationId }: { reservationId: string }) {
@@ -79,6 +105,15 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
   const [isPaid, setIsPaid] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState(15 * 60);
+
+  // Loyalty Points & Redemption State (Task 7.3.3)
+  const [pointsBalance, setPointsBalance] = useState<number | null>(null);
+  const [pointsInput, setPointsInput] = useState('');
+  const [redemptionQuote, setRedemptionQuote] = useState<RedemptionQuote | null>(null);
+  const [quotingPoints, setQuotingPoints] = useState(false);
+  const [applyingPoints, setApplyingPoints] = useState(false);
+  const [appliedRedemption, setAppliedRedemption] = useState<RedemptionQuote | null>(null);
+  const [redemptionError, setRedemptionError] = useState('');
 
   // Guest Details State
   const [fullName, setFullName] = useState('');
@@ -105,16 +140,24 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
     let cancelled = false;
     async function loadReservation() {
       try {
-        const [res, breakdownRes] = await Promise.all([
+        const [res, breakdownRes, pointsRes] = await Promise.all([
           authFetch('/me/reservations'),
           authFetch(`/reservations/${encodeURIComponent(reservationId)}/breakdown`),
+          authFetch('/users/me/points'),
         ]);
         if (!res.ok) throw new Error(`Could not load reservation (HTTP ${res.status}).`);
         const data = await res.json();
         const breakdownData: BreakdownResponse | null = breakdownRes.ok
           ? await breakdownRes.json().catch(() => null)
           : null;
+        const pointsData: { points?: number } | null = pointsRes.ok
+          ? await pointsRes.json().catch(() => null)
+          : null;
         if (cancelled) return;
+
+        if (typeof pointsData?.points === 'number') {
+          setPointsBalance(pointsData.points);
+        }
 
         const all: ReservationCard[] = [
           ...(data.upcoming || []),
@@ -166,6 +209,120 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
     };
   }, [reservationId]);
 
+  const existingDiscountLine = breakdown?.fees.find((f) => f.label === 'Points discount');
+  const alreadyRedeemed = Boolean(appliedRedemption || existingDiscountLine);
+  const currentTotal = breakdown?.total ?? reservation?.totalPrice ?? 0;
+
+  const maxRedeemablePoints =
+    pointsBalance !== null && pointsBalance >= MIN_REDEMPTION_POINTS
+      ? Math.min(pointsBalance, Math.round(currentTotal * POINTS_PER_DOLLAR))
+      : 0;
+  const canRedeem = !alreadyRedeemed && maxRedeemablePoints >= MIN_REDEMPTION_POINTS;
+
+  // Live quote preview when user types a valid point amount (Task 7.3.3)
+  useEffect(() => {
+    if (!reservation || alreadyRedeemed) return;
+    const parsed = Number.parseInt(pointsInput, 10);
+    if (!pointsInput.trim() || Number.isNaN(parsed) || parsed <= 0) {
+      setRedemptionQuote(null);
+      setRedemptionError('');
+      return;
+    }
+    if (parsed < MIN_REDEMPTION_POINTS) {
+      setRedemptionQuote(null);
+      setRedemptionError(`Minimum redemption is ${MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points ($5.00).`);
+      return;
+    }
+
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      setQuotingPoints(true);
+      setRedemptionError('');
+      try {
+        const res = await authFetch(
+          `/reservations/${encodeURIComponent(reservation.id)}/redemption/quote?points=${parsed}`,
+          { signal: abort.signal }
+        );
+        const body = await res.json().catch(() => null);
+        if (abort.signal.aborted) return;
+        if (!res.ok) {
+          setRedemptionQuote(null);
+          setRedemptionError(extractApiError(body, 'Unable to preview points discount.'));
+        } else {
+          setRedemptionQuote(body as RedemptionQuote);
+        }
+      } catch (err) {
+        if (!abort.signal.aborted && (err as Error)?.name !== 'AbortError') {
+          setRedemptionQuote(null);
+          setRedemptionError('Could not preview points right now.');
+        }
+      } finally {
+        if (!abort.signal.aborted) setQuotingPoints(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [reservation, alreadyRedeemed, pointsInput]);
+
+  const handleApplyPoints = async () => {
+    if (!reservation || alreadyRedeemed || applyingPoints) return;
+    const parsed = Number.parseInt(pointsInput, 10);
+    if (Number.isNaN(parsed) || parsed < MIN_REDEMPTION_POINTS) {
+      setRedemptionError(`Enter at least ${MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points.`);
+      return;
+    }
+
+    setApplyingPoints(true);
+    setRedemptionError('');
+    try {
+      const res = await authFetch(
+        `/reservations/${encodeURIComponent(reservation.id)}/redemption/apply`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ points: parsed }),
+        }
+      );
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        setRedemptionError(extractApiError(body, 'Could not apply points to this reservation.'));
+        return;
+      }
+
+      const applied = body as RedemptionQuote;
+      setAppliedRedemption(applied);
+      setRedemptionQuote(null);
+      setPointsBalance(applied.balance_after);
+
+      // Refresh breakdown so "Points discount" and updated total render in PriceBreakdown
+      const breakdownRes = await authFetch(
+        `/reservations/${encodeURIComponent(reservation.id)}/breakdown`
+      );
+      const refreshedBreakdown: BreakdownResponse | null = breakdownRes.ok
+        ? await breakdownRes.json().catch(() => null)
+        : null;
+      if (refreshedBreakdown) {
+        setBreakdown(refreshedBreakdown);
+      }
+      setReservation((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalPrice: refreshedBreakdown?.total ?? applied.new_total,
+              nightlyRate: refreshedBreakdown?.rate_per_night ?? prev.nightlyRate,
+            }
+          : prev
+      );
+    } catch {
+      setRedemptionError("Can't reach the server right now. Please try again.");
+    } finally {
+      setApplyingPoints(false);
+    }
+  };
+
   const formatTime = (secs: number) => {
     const mins = Math.floor(secs / 60);
     const s = secs % 60;
@@ -215,7 +372,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
     setPaymentError('');
     setIsProcessing(true);
     try {
-      const currentTotal = breakdown?.total ?? reservation.totalPrice;
+      const payableTotal = breakdown?.total ?? reservation.totalPrice;
 
       // Step 1: Verify displayed total matches backend before charging (Task 3.2.2)
       const verifyRes = await authFetch(
@@ -223,7 +380,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ displayed_total: currentTotal }),
+          body: JSON.stringify({ displayed_total: payableTotal }),
         }
       );
       if (!verifyRes.ok) {
@@ -271,7 +428,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            amount: currentTotal,
+            amount: payableTotal,
             payment_method: 'card',
             transaction_id: transactionId,
           }),
@@ -279,16 +436,12 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
       );
       if (!chargeRes.ok) {
         const cBody = await chargeRes.json().catch(() => null);
-        const detail = cBody?.detail;
-        const msg =
-          Array.isArray(detail) && detail[0]?.msg
-            ? detail[0].msg
-            : typeof detail === 'string'
-            ? detail
-            : typeof detail?.message === 'string'
-            ? detail.message
-            : 'Card payment was declined or could not be processed. Please check your card and retry.';
-        setPaymentError(msg);
+        setPaymentError(
+          extractApiError(
+            cBody,
+            'Card payment was declined or could not be processed. Please check your card and retry.'
+          )
+        );
         return;
       }
       setIsPaid(true);
@@ -331,7 +484,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
   const displayTaxes: PriceLine[] =
     breakdown && breakdown.tax > 0 ? [{ label: 'Taxes', amount: breakdown.tax }] : [];
 
-  // Confirmation View
+  // Confirmation View (with Task 7.1.3 PointsEarned banner)
   if (isPaid) {
     return (
       <main className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center space-y-6">
@@ -352,6 +505,11 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
             )}
           </p>
         </div>
+
+        <div className="text-left">
+          <PointsEarned total={displayTotal} />
+        </div>
+
         <div className="border border-line rounded-card bg-surface p-6 text-left space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
@@ -451,7 +609,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Guest & Payment Info (7 Cols) */}
+        {/* Left Column: Guest, Rewards & Payment Info (7 Cols) */}
         <div className="lg:col-span-7 space-y-6">
           <form onSubmit={handlePaymentSubmit} autoComplete="off" className="space-y-6">
             {/* 1. Guest Information Card */}
@@ -535,11 +693,113 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
               </div>
             </div>
 
-            {/* 2. Payment Card Box */}
+            {/* 2. Loyalty Points Redemption Card (Task 7.3.3) */}
+            {(pointsBalance !== null || alreadyRedeemed) && (
+              <div className="bg-surface border border-line rounded-card p-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-line pb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-black tracking-wider text-muted">02 /</span>
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
+                      Redeem Reward Points
+                    </h2>
+                  </div>
+                  {pointsBalance !== null && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
+                      <Award className="w-3.5 h-3.5 text-accent" />
+                      {Math.max(0, pointsBalance).toLocaleString('en-US')} pts available
+                    </span>
+                  )}
+                </div>
+
+                {alreadyRedeemed ? (
+                  <div className="flex items-center justify-between rounded-control border border-success/30 bg-success-soft px-4 py-3 text-sm">
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                      <span className="font-semibold text-ink">
+                        {appliedRedemption
+                          ? `Applied ${appliedRedemption.points_applied.toLocaleString('en-US')} pts (-$${appliedRedemption.dollar_discount.toFixed(2)})`
+                          : `Points discount applied (-$${Math.abs(existingDiscountLine?.amount ?? 0).toFixed(2)})`}
+                      </span>
+                    </div>
+                    <span className="text-xs font-medium text-muted">Locked in</span>
+                  </div>
+                ) : !canRedeem ? (
+                  <p className="text-xs text-muted">
+                    You need at least {MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points ($5.00) to redeem on a stay.
+                    You&apos;ll earn {Math.floor(displayTotal).toLocaleString('en-US')} points when you complete this booking.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      <div className="relative flex-1">
+                        <input
+                          id="redeemPoints"
+                          type="number"
+                          inputMode="numeric"
+                          min={MIN_REDEMPTION_POINTS}
+                          max={maxRedeemablePoints}
+                          step={100}
+                          value={pointsInput}
+                          onChange={(e) => setPointsInput(e.target.value)}
+                          placeholder={`Min ${MIN_REDEMPTION_POINTS} – Max ${maxRedeemablePoints}`}
+                          aria-label="Points to redeem"
+                          className="w-full px-3.5 py-2.5 rounded-control border border-line bg-canvas text-sm font-mono text-ink focus:outline-none focus:border-ink transition-colors"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPointsInput(String(maxRedeemablePoints))}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-control bg-surface-muted px-2 py-1 text-[11px] font-bold text-ink hover:bg-line transition-colors cursor-pointer"
+                        >
+                          Use max ({maxRedeemablePoints.toLocaleString('en-US')})
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleApplyPoints}
+                        disabled={!redemptionQuote || quotingPoints || applyingPoints}
+                        className="px-5 py-2.5 rounded-control bg-accent hover:bg-accent-hover text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {applyingPoints ? 'Applying…' : 'Apply points'}
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] text-muted">
+                      100 points = $1.00 · Minimum {MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points ($5.00) · Can be applied once per booking.
+                    </p>
+
+                    {quotingPoints && (
+                      <p className="text-xs text-muted">Calculating discount…</p>
+                    )}
+
+                    {redemptionError && (
+                      <p role="alert" className="text-xs text-danger font-medium">
+                        {redemptionError}
+                      </p>
+                    )}
+
+                    {redemptionQuote && !redemptionError && (
+                      <div className="rounded-control border border-accent/30 bg-accent/5 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-ink">
+                          Redeem {redemptionQuote.points_applied.toLocaleString('en-US')} pts for{' '}
+                          <span className="text-accent">-${redemptionQuote.dollar_discount.toFixed(2)}</span> off
+                        </span>
+                        <span className="text-muted">
+                          New total: <strong className="text-ink">${redemptionQuote.new_total.toFixed(2)}</strong>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 3. Payment Card Box */}
             <div className="bg-surface border border-line rounded-card p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-black tracking-wider text-muted">02 /</span>
+                  <span className="text-sm font-black tracking-wider text-muted">
+                    {pointsBalance !== null || alreadyRedeemed ? '03 /' : '02 /'}
+                  </span>
                   <h2 className="text-sm font-bold uppercase tracking-wider text-ink">Payment Method</h2>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted">
