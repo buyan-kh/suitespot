@@ -119,5 +119,290 @@
       {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 149.00, "max_guests": 2},
       {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 219.00, "max_guests": 4}
     ]
+  },
+  {
+    "name": "Freehand Los Angeles",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/6486232371.",
+    "address": "416 West 8th Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90014",
+    "latitude": 34.0448734,
+    "longitude": -118.2567592,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 139, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 234, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Per La, Autograph Collection",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/6486255301.",
+    "address": "649 South Olive Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90014",
+    "latitude": 34.046847,
+    "longitude": -118.255517,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 179, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 274, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Courtyard Los Angeles L.A. LIVE",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/6486380556.",
+    "address": "901 West Olympic Boulevard",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 34.0457869,
+    "longitude": -118.265787,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "JW Marriott Los Angeles L.A. Live",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/6486385982.",
+    "address": "900 West Olympic Boulevard",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90015",
+    "latitude": 34.0452979,
+    "longitude": -118.266482,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Residence Inn Los Angeles L.A. LIVE",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/8369844542.",
+    "address": "901 West Olympic Boulevard",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90015",
+    "latitude": 34.0459839,
+    "longitude": -118.265659,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 179, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 274, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Sheraton Grand Los Angeles",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/9370691870.",
+    "address": "711 South Hope Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90017",
+    "latitude": 34.0477069,
+    "longitude": -118.2583016,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 219, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 314, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Delphi Hotel Downtown LA",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/12897377401.",
+    "address": "550 South Flower Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90071",
+    "latitude": 34.0502292,
+    "longitude": -118.2570911,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Omni Los Angeles Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/427532195.",
+    "address": "251 Olive Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90012",
+    "latitude": 34.052529,
+    "longitude": -118.250372,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 239, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 334, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Wayfarer Downtown LA",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/428021804.",
+    "address": "813 South Flower Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 34.047043,
+    "longitude": -118.260611,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 139, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 234, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Hoxton, Downtown LA",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/428128060.",
+    "address": "1060 Broadway",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90015",
+    "latitude": 34.039635,
+    "longitude": -118.258556,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 149, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 244, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Downtown LA Proper Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/428128177.",
+    "address": "1100 S. Broadway",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90015",
+    "latitude": 34.039273,
+    "longitude": -118.258991,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Ritz-Carlton, Los Angeles",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/491696557.",
+    "address": "900 West Olympic Boulevard",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90015",
+    "latitude": 34.045337,
+    "longitude": -118.266942,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Indigo Los Angeles Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/496247684.",
+    "address": "899 Francisco Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90017",
+    "latitude": 34.047337,
+    "longitude": -118.264574,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 209, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 304, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "citizenM Los Angeles Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/1052359112.",
+    "address": "361 S Spring Street",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 34.049244,
+    "longitude": -118.24845,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Biltmore Los Angeles",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/relation/6366155.",
+    "address": "506 South Grand Avenue",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "90071",
+    "latitude": 34.049417,
+    "longitude": -118.25366,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 229, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 324, "max_guests": 4}
+    ]
   }
 ]
