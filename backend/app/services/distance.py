@@ -22,6 +22,20 @@ CITY_CENTRES: dict[str, tuple[float, float]] = {
     "miami": (25.7617, -80.1918),
     "new york": (40.7128, -74.0060),
     "los angeles": (34.0522, -118.2437),
+    "atlanta": (33.7600, -84.3900),
+    "austin": (30.2670, -97.7430),
+    "boston": (42.3550, -71.0630),
+    "chicago": (41.8900, -87.6230),
+    "denver": (39.7440, -104.9940),
+    "las vegas": (36.1140, -115.1720),
+    "nashville": (36.1590, -86.7800),
+    "new orleans": (29.9540, -90.0700),
+    "philadelphia": (39.9510, -75.1640),
+    "portland": (45.5200, -122.6790),
+    "san antonio": (29.4240, -98.4890),
+    "san diego": (32.7110, -117.1600),
+    "seattle": (47.6110, -122.3370),
+    "washington": (38.9000, -77.0310),
 }
 
 Origin = tuple[float, float]

@@ -822,5 +822,1069 @@
       {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
       {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
     ]
+  },
+  {
+    "name": "The American Hotel Atlanta Downtown, Tapestry Collection by Hilton",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/40860494.",
+    "address": "160 Ted Turner Drive Northwest",
+    "city": "Atlanta",
+    "state": "GA",
+    "country": "US",
+    "zip_code": "30303",
+    "latitude": 33.759316,
+    "longitude": -84.389984,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "AC Hotel Atlanta Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/2661648990.",
+    "address": "101 Andrew Young International Boulevard",
+    "city": "Atlanta",
+    "state": "GA",
+    "country": "US",
+    "zip_code": "30303",
+    "latitude": 33.7600184,
+    "longitude": -84.3909147,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hampton Inn and Suites Atlanta Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/42902311.",
+    "address": "161 Spring Street Northwest",
+    "city": "Atlanta",
+    "state": "GA",
+    "country": "US",
+    "zip_code": "30303",
+    "latitude": 33.758756,
+    "longitude": -84.389715,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Westin Peachtree Plaza, Atlanta",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/42904130.",
+    "address": "210 Peachtree Street Northwest",
+    "city": "Atlanta",
+    "state": "GA",
+    "country": "US",
+    "zip_code": "30303",
+    "latitude": 33.759488,
+    "longitude": -84.388492,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Driskill",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/313917989.",
+    "address": "604 Brazos Street",
+    "city": "Austin",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78701",
+    "latitude": 30.268089,
+    "longitude": -97.741741,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Thompson Austin",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/927242882.",
+    "address": "501 Brazos Street",
+    "city": "Austin",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78701",
+    "latitude": 30.266866,
+    "longitude": -97.741189,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Aloft Austin Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/368003367.",
+    "address": "109 East 7th Street",
+    "city": "Austin",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78701",
+    "latitude": 30.268685,
+    "longitude": -97.742176,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "citizenM Austin Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/1025013853.",
+    "address": "617 Colorado Street",
+    "city": "Austin",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78701",
+    "latitude": 30.26905,
+    "longitude": -97.743539,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Godfrey Hotel Boston",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/4127958289.",
+    "address": "505 Washington Street",
+    "city": "Boston",
+    "state": "MA",
+    "country": "US",
+    "zip_code": "02111",
+    "latitude": 42.354732,
+    "longitude": -71.0614884,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Ritz-Carlton, Boston",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/3000813985.",
+    "address": "10 Avery Street",
+    "city": "Boston",
+    "state": "MA",
+    "country": "US",
+    "zip_code": "02111",
+    "latitude": 42.3531653,
+    "longitude": -71.0636868,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt Regency Boston",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/2425716948.",
+    "address": "1 Avenue De Lafayette",
+    "city": "Boston",
+    "state": "MA",
+    "country": "US",
+    "zip_code": "02111",
+    "latitude": 42.3534041,
+    "longitude": -71.0607712,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel AKA Boston Common",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/3000733513.",
+    "address": "90 Tremont Street",
+    "city": "Boston",
+    "state": "MA",
+    "country": "US",
+    "zip_code": "02108",
+    "latitude": 42.3573301,
+    "longitude": -71.0606926,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt Regency Chicago",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/235920251.",
+    "address": "151 East Wacker Drive",
+    "city": "Chicago",
+    "state": "IL",
+    "country": "US",
+    "zip_code": "60601",
+    "latitude": 41.887466,
+    "longitude": -87.622192,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Chicago Marriott Downtown Magnificent Mile",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/210680071.",
+    "address": "540 North Michigan Avenue",
+    "city": "Chicago",
+    "state": "IL",
+    "country": "US",
+    "zip_code": "60611",
+    "latitude": 41.892108,
+    "longitude": -87.624865,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Royal Sonesta Chicago River North",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/1666768375.",
+    "address": "505 North State Street",
+    "city": "Chicago",
+    "state": "IL",
+    "country": "US",
+    "zip_code": "60654",
+    "latitude": 41.8911493,
+    "longitude": -87.6278016,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Peninsula Chicago",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/153966966.",
+    "address": "108 East Superior Street",
+    "city": "Chicago",
+    "state": "IL",
+    "country": "US",
+    "zip_code": "60611",
+    "latitude": 41.896168,
+    "longitude": -87.624843,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Le Méridien Denver Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/914909567.",
+    "address": "1475 California Street",
+    "city": "Denver",
+    "state": "CO",
+    "country": "US",
+    "zip_code": "80202",
+    "latitude": 39.744116,
+    "longitude": -104.993921,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "AC Hotel Denver Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/5207452858.",
+    "address": "750 15th Street",
+    "city": "Denver",
+    "state": "CO",
+    "country": "US",
+    "zip_code": "80202",
+    "latitude": 39.7443613,
+    "longitude": -104.993888,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt Regency Denver at Colorado Convention Center",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/52868555.",
+    "address": "650 15th Street",
+    "city": "Denver",
+    "state": "CO",
+    "country": "US",
+    "zip_code": "80202",
+    "latitude": 39.743569,
+    "longitude": -104.993587,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Embassy Suites by Hilton Denver Downtown Convention Center",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/114312226.",
+    "address": "1420 Stout Street",
+    "city": "Denver",
+    "state": "CO",
+    "country": "US",
+    "zip_code": "80202",
+    "latitude": 39.744198,
+    "longitude": -104.994772,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Paris Las Vegas",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/33974140.",
+    "address": "3655 Las Vegas Boulevard South",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US",
+    "zip_code": "89109",
+    "latitude": 36.112222,
+    "longitude": -115.171085,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Cosmopolitan of Las Vegas",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/134795273.",
+    "address": "3708 South Las Vegas Boulevard",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US",
+    "zip_code": "89109",
+    "latitude": 36.11026,
+    "longitude": -115.174061,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Caesars Palace Hotel and Casino",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/115672893.",
+    "address": "3570 Las Vegas Boulevard",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US",
+    "zip_code": "89109",
+    "latitude": 36.116582,
+    "longitude": -115.17565,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Bellagio Las Vegas",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/25723909.",
+    "address": "3600 South Las Vegas Boulevard",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US",
+    "zip_code": "89109",
+    "latitude": 36.113116,
+    "longitude": -115.176462,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Embassy Suites",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/12271300687.",
+    "address": "708 Demonbreun Street",
+    "city": "Nashville",
+    "state": "TN",
+    "country": "US",
+    "zip_code": "37203",
+    "latitude": 36.157499,
+    "longitude": -86.7802151,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Cambria Hotel Nashville Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/592167612.",
+    "address": "118 8th Avenue South",
+    "city": "Nashville",
+    "state": "TN",
+    "country": "US",
+    "zip_code": "37203",
+    "latitude": 36.157742,
+    "longitude": -86.780924,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Holston House Nashville - In the Unbound Collection",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/464659468.",
+    "address": "118 7th Avenue North",
+    "city": "Nashville",
+    "state": "TN",
+    "country": "US",
+    "zip_code": "37203",
+    "latitude": 36.160443,
+    "longitude": -86.781112,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Renaissance Nashville Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/465454856.",
+    "address": "611 Commerce Street",
+    "city": "Nashville",
+    "state": "TN",
+    "country": "US",
+    "zip_code": "37203",
+    "latitude": 36.160814,
+    "longitude": -86.781061,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "New Orleans Marriott",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/367725711.",
+    "address": "555 Canal Street",
+    "city": "New Orleans",
+    "state": "LA",
+    "country": "US",
+    "zip_code": "70130",
+    "latitude": 29.952764,
+    "longitude": -90.067388,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "InterContinental New Orleans",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/328669422.",
+    "address": "444 Saint Charles Avenue",
+    "city": "New Orleans",
+    "state": "LA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 29.950317,
+    "longitude": -90.069764,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Four Points By Sheraton French Quarter",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/915693225.",
+    "address": "541 Bourbon Street",
+    "city": "New Orleans",
+    "state": "LA",
+    "country": "US",
+    "zip_code": "70130",
+    "latitude": 29.957853,
+    "longitude": -90.066873,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Omni Royal Orleans",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/329364539.",
+    "address": "621 Saint Louis Street",
+    "city": "New Orleans",
+    "state": "LA",
+    "country": "US",
+    "zip_code": "70130",
+    "latitude": 29.95629,
+    "longitude": -90.065568,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Ritz-Carlton, Philadelphia",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/333204594.",
+    "address": "10 South Broad Street",
+    "city": "Philadelphia",
+    "state": "PA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 39.95119,
+    "longitude": -75.164351,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "W Hotel & Element by Westin Philadelphia",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/333316167.",
+    "address": "1441 Chestnut Street",
+    "city": "Philadelphia",
+    "state": "PA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 39.951268,
+    "longitude": -75.164937,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Inn at the League",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/relation/4679411.",
+    "address": "1450 Sansom Street",
+    "city": "Philadelphia",
+    "state": "PA",
+    "country": "US",
+    "zip_code": "19102",
+    "latitude": 39.950039,
+    "longitude": -75.165067,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Bellevue Hotel - The Unbound Collection by Hyatt",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/334239470.",
+    "address": "200 South Broad Street",
+    "city": "Philadelphia",
+    "state": "PA",
+    "country": "US",
+    "zip_code": "19102",
+    "latitude": 39.949088,
+    "longitude": -75.164865,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Bidwell",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/31732580.",
+    "address": "520 Southwest Broadway",
+    "city": "Portland",
+    "state": "OR",
+    "country": "US",
+    "zip_code": "97205",
+    "latitude": 45.520467,
+    "longitude": -122.67877,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Vintage",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/31722133.",
+    "address": "422 Southwest Broadway",
+    "city": "Portland",
+    "state": "OR",
+    "country": "US",
+    "zip_code": "97205",
+    "latitude": 45.520827,
+    "longitude": -122.678471,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Dossier Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/152298044.",
+    "address": "750 Southwest Alder Street",
+    "city": "Portland",
+    "state": "OR",
+    "country": "US",
+    "zip_code": "97205",
+    "latitude": 45.520006,
+    "longitude": -122.680123,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Lucia",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/374186517.",
+    "address": "400 Southwest Broadway",
+    "city": "Portland",
+    "state": "OR",
+    "country": "US",
+    "zip_code": "97205",
+    "latitude": 45.521044,
+    "longitude": -122.67835,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Contessa",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/100056504.",
+    "address": "306 West Market Street",
+    "city": "San Antonio",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78205",
+    "latitude": 29.423126,
+    "longitude": -98.489874,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Mokara Hotel and Spa",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/100056497.",
+    "address": "212 West Crockett Street",
+    "city": "San Antonio",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78205",
+    "latitude": 29.424636,
+    "longitude": -98.490489,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt Regency San Antonio Riverwalk",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/922430988.",
+    "address": "123 Losoya Street",
+    "city": "San Antonio",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78205",
+    "latitude": 29.425572,
+    "longitude": -98.488285,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Wyndham Riverside Suites",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/100361214.",
+    "address": "218 College Street",
+    "city": "San Antonio",
+    "state": "TX",
+    "country": "US",
+    "zip_code": "78205",
+    "latitude": 29.42576,
+    "longitude": -98.48896,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Margaritaville Hotel San Diego Gaslamp Quarter",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/32502468.",
+    "address": "435 6th Avenue",
+    "city": "San Diego",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "92101",
+    "latitude": 32.709813,
+    "longitude": -117.158705,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hard Rock Hotel San Diego",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/498782087.",
+    "address": "207 5th Avenue",
+    "city": "San Diego",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "92101",
+    "latitude": 32.707897,
+    "longitude": -117.159595,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Omni San Diego Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/30929815.",
+    "address": "675 L Street",
+    "city": "San Diego",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "92101",
+    "latitude": 32.706899,
+    "longitude": -117.158696,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "San Diego Marriott Marquis & Marina",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/31557331.",
+    "address": "333 West Harbor Drive",
+    "city": "San Diego",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "92101",
+    "latitude": 32.70816,
+    "longitude": -117.16534,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Mayflower Park Hotel Seattle",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/331163045.",
+    "address": "405 Olive Way",
+    "city": "Seattle",
+    "state": "WA",
+    "country": "US",
+    "zip_code": "98101",
+    "latitude": 47.612147,
+    "longitude": -122.338032,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hilton Motif Seattle",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/232078049.",
+    "address": "1415 5th Avenue",
+    "city": "Seattle",
+    "state": "WA",
+    "country": "US",
+    "zip_code": "98101",
+    "latitude": 47.61002,
+    "longitude": -122.335499,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Westin Seattle",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/relation/4648061.",
+    "address": "1900 5th Avenue",
+    "city": "Seattle",
+    "state": "WA",
+    "country": "US",
+    "zip_code": "98101",
+    "latitude": 47.613383,
+    "longitude": -122.3379,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The State Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/6645051115.",
+    "address": "1501 2nd Avenue",
+    "city": "Seattle",
+    "state": "WA",
+    "country": "US",
+    "zip_code": "98101",
+    "latitude": 47.6093592,
+    "longitude": -122.3392078,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hilton Garden Inn Washington DC Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/754896116.",
+    "address": "815 14th Street Northwest",
+    "city": "Washington",
+    "state": "DC",
+    "country": "US",
+    "zip_code": "20005",
+    "latitude": 38.9006663,
+    "longitude": -77.0316376,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Sofitel Lafayette Square",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/754896223.",
+    "address": "806 15th Street Northwest",
+    "city": "Washington",
+    "state": "DC",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 38.9005074,
+    "longitude": -77.0339418,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 144, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 239, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hamilton Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/48056803.",
+    "address": "1001 14th Street Northwest",
+    "city": "Washington",
+    "state": "DC",
+    "country": "US",
+    "zip_code": "20005",
+    "latitude": 38.90299,
+    "longitude": -77.031615,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Willard InterContinental Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/754896006.",
+    "address": "1401 Pennsylvania Avenue Northwest",
+    "city": "Washington",
+    "state": "DC",
+    "country": "US",
+    "zip_code": "20004",
+    "latitude": 38.8970389,
+    "longitude": -77.0324131,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 174, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 269, "max_guests": 4}
+    ]
   }
 ]
