@@ -39,7 +39,7 @@ const HOTELS = [
     tags: 'Canal views · Restaurant · Design-led rooms',
     price: '$215',
     image:
-      'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SWXXNsxzmlKzs5LUAWq0ReZ5ZKGZcyoaEQvWgwwRoz41oAkaz1DNScTKPVSt3Z9MAEkab5O7HxrU0jBEjZn3envk5r0ifdTglEoehJf9A-Syi9uCjoOJYEtmJu4oHcoeSrUZktEg=s680-w680-h510-rw',
+      'https://images.squarespace-cdn.com/content/v1/5fdf9f7eff074777c985b24a/1617039002679-9MOH0PU6MFQM2DL5X8AL/IMG_8866.png',
   },
   {
     id: 'forestis',
