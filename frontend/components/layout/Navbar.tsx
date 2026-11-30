@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, LogOut, User } from "lucide-react";
+import { Award, CalendarCheck, LogOut, User } from "lucide-react";
 import { clearTokens, getAccessToken, getRefreshToken } from "@/lib/auth";
 
 const API_URL = (
@@ -79,6 +79,15 @@ export default function Navbar() {
             >
               <CalendarCheck aria-hidden="true" className="w-5 h-5 sm:hidden" />
               <span className="hidden sm:inline">My Bookings</span>
+            </Link>
+            <Link
+              href="/rewards"
+              className="text-xs font-bold hover:text-accent transition-colors h-11 px-2 sm:h-auto sm:px-0 justify-center flex items-center gap-1.5 text-white/90"
+              title="Rewards"
+              aria-label="Rewards"
+            >
+              <Award aria-hidden="true" className="w-5 h-5 sm:hidden" />
+              <span className="hidden sm:inline">Rewards</span>
             </Link>
 
             <button
