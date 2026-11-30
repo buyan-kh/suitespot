@@ -53,6 +53,7 @@ export default function Navbar() {
             src="/logo.png"
             alt="SuiteSpot Logo Icon"
             fill
+            unoptimized
             className="object-contain"
             priority
           />
