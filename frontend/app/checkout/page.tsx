@@ -109,11 +109,12 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
   // Loyalty Points & Redemption State (Task 7.3.3)
   const [pointsBalance, setPointsBalance] = useState<number | null>(null);
   const [pointsInput, setPointsInput] = useState('');
-  const [redemptionQuote, setRedemptionQuote] = useState<RedemptionQuote | null>(null);
-  const [quotingPoints, setQuotingPoints] = useState(false);
+  const [quoteEntry, setQuoteEntry] = useState<{ key: string; data: RedemptionQuote } | null>(null);
+  const [quoteErrorEntry, setQuoteErrorEntry] = useState<{ key: string; message: string } | null>(null);
+  const [quotingKey, setQuotingKey] = useState<string | null>(null);
   const [applyingPoints, setApplyingPoints] = useState(false);
   const [appliedRedemption, setAppliedRedemption] = useState<RedemptionQuote | null>(null);
-  const [redemptionError, setRedemptionError] = useState('');
+  const [applyError, setApplyError] = useState('');
 
   // Guest Details State
   const [fullName, setFullName] = useState('');
@@ -219,45 +220,61 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
       : 0;
   const canRedeem = !alreadyRedeemed && maxRedeemablePoints >= MIN_REDEMPTION_POINTS;
 
+  const parsedPoints = Number.parseInt(pointsInput, 10);
+  const hasPointsInput = Boolean(pointsInput.trim());
+  const pointsFormatError =
+    hasPointsInput && (Number.isNaN(parsedPoints) || parsedPoints <= 0)
+      ? 'Enter a positive number of points.'
+      : hasPointsInput && parsedPoints < MIN_REDEMPTION_POINTS
+      ? `Minimum redemption is ${MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points ($5.00).`
+      : '';
+
+  const quoteKey = `${reservation?.id ?? ''}|${pointsInput}`;
+  const shouldQuotePoints =
+    Boolean(reservation) && !alreadyRedeemed && hasPointsInput && !pointsFormatError;
+
+  const redemptionQuote =
+    shouldQuotePoints && quoteEntry?.key === quoteKey ? quoteEntry.data : null;
+  const quotingPoints = shouldQuotePoints && quotingKey === quoteKey;
+  const redemptionError =
+    applyError ||
+    pointsFormatError ||
+    (shouldQuotePoints && quoteErrorEntry?.key === quoteKey ? quoteErrorEntry.message : '');
+
   // Live quote preview when user types a valid point amount (Task 7.3.3)
   useEffect(() => {
-    if (!reservation || alreadyRedeemed) return;
-    const parsed = Number.parseInt(pointsInput, 10);
-    if (!pointsInput.trim() || Number.isNaN(parsed) || parsed <= 0) {
-      setRedemptionQuote(null);
-      setRedemptionError('');
-      return;
-    }
-    if (parsed < MIN_REDEMPTION_POINTS) {
-      setRedemptionQuote(null);
-      setRedemptionError(`Minimum redemption is ${MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points ($5.00).`);
-      return;
-    }
+    if (!shouldQuotePoints || !reservation) return;
 
     const abort = new AbortController();
     const timer = setTimeout(async () => {
-      setQuotingPoints(true);
-      setRedemptionError('');
+      setQuotingKey(quoteKey);
+      setQuoteErrorEntry(null);
       try {
         const res = await authFetch(
-          `/reservations/${encodeURIComponent(reservation.id)}/redemption/quote?points=${parsed}`,
+          `/reservations/${encodeURIComponent(reservation.id)}/redemption/quote?points=${parsedPoints}`,
           { signal: abort.signal }
         );
         const body = await res.json().catch(() => null);
         if (abort.signal.aborted) return;
         if (!res.ok) {
-          setRedemptionQuote(null);
-          setRedemptionError(extractApiError(body, 'Unable to preview points discount.'));
+          setQuoteEntry(null);
+          setQuoteErrorEntry({
+            key: quoteKey,
+            message: extractApiError(body, 'Unable to preview points discount.'),
+          });
         } else {
-          setRedemptionQuote(body as RedemptionQuote);
+          setQuoteEntry({ key: quoteKey, data: body as RedemptionQuote });
         }
       } catch (err) {
         if (!abort.signal.aborted && (err as Error)?.name !== 'AbortError') {
-          setRedemptionQuote(null);
-          setRedemptionError('Could not preview points right now.');
+          setQuoteEntry(null);
+          setQuoteErrorEntry({
+            key: quoteKey,
+            message: 'Could not preview points right now.',
+          });
         }
       } finally {
-        if (!abort.signal.aborted) setQuotingPoints(false);
+        if (!abort.signal.aborted) setQuotingKey(null);
       }
     }, 250);
 
@@ -265,18 +282,18 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
       clearTimeout(timer);
       abort.abort();
     };
-  }, [reservation, alreadyRedeemed, pointsInput]);
+  }, [shouldQuotePoints, reservation, quoteKey, parsedPoints]);
 
   const handleApplyPoints = async () => {
     if (!reservation || alreadyRedeemed || applyingPoints) return;
     const parsed = Number.parseInt(pointsInput, 10);
     if (Number.isNaN(parsed) || parsed < MIN_REDEMPTION_POINTS) {
-      setRedemptionError(`Enter at least ${MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points.`);
+      setApplyError(`Enter at least ${MIN_REDEMPTION_POINTS.toLocaleString('en-US')} points.`);
       return;
     }
 
     setApplyingPoints(true);
-    setRedemptionError('');
+    setApplyError('');
     try {
       const res = await authFetch(
         `/reservations/${encodeURIComponent(reservation.id)}/redemption/apply`,
@@ -288,13 +305,13 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
       );
       const body = await res.json().catch(() => null);
       if (!res.ok) {
-        setRedemptionError(extractApiError(body, 'Could not apply points to this reservation.'));
+        setApplyError(extractApiError(body, 'Could not apply points to this reservation.'));
         return;
       }
 
       const applied = body as RedemptionQuote;
       setAppliedRedemption(applied);
-      setRedemptionQuote(null);
+      setQuoteEntry(null);
       setPointsBalance(applied.balance_after);
 
       // Refresh breakdown so "Points discount" and updated total render in PriceBreakdown
@@ -317,7 +334,7 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
           : prev
       );
     } catch {
-      setRedemptionError("Can't reach the server right now. Please try again.");
+      setApplyError("Can't reach the server right now. Please try again.");
     } finally {
       setApplyingPoints(false);
     }
@@ -740,15 +757,20 @@ function CheckoutContent({ reservationId }: { reservationId: string }) {
                           max={maxRedeemablePoints}
                           step={100}
                           value={pointsInput}
-                          onChange={(e) => setPointsInput(e.target.value)}
+                          onChange={(e) => {
+                            setPointsInput(e.target.value);
+                            if (applyError) setApplyError('');
+                          }}
                           placeholder={`Min ${MIN_REDEMPTION_POINTS} – Max ${maxRedeemablePoints}`}
                           aria-label="Points to redeem"
                           className="w-full px-3.5 py-2.5 rounded-control border border-line bg-canvas text-sm font-mono text-ink focus:outline-none focus:border-ink transition-colors"
                         />
                         <button
                           type="button"
-                          onClick={() => setPointsInput(String(maxRedeemablePoints))}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-control bg-surface-muted px-2 py-1 text-[11px] font-bold text-ink hover:bg-line transition-colors cursor-pointer"
+                          onClick={() => {
+                            setPointsInput(String(maxRedeemablePoints));
+                            if (applyError) setApplyError('');
+                          }}
                         >
                           Use max ({maxRedeemablePoints.toLocaleString('en-US')})
                         </button>
