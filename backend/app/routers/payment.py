@@ -1,4 +1,5 @@
 """US3.1, task 3.1.2 — Payment confirmation endpoint.
+US7.1, task 7.1.2 — Award points on confirmation (earn_points called here).
 
 POST /reservations/{id}/confirm
   Marks a pending reservation as confirmed once a successful charge is reported.
@@ -95,25 +96,30 @@ def confirm_payment(
     pay = result.payment
 
     # 7.1.2 — Award loyalty points on first confirmation (idempotent via
-    # UniqueConstraint; second call is a no-op that returns existing row).
+    # UniqueConstraint on reservation_id + reason; second call is a no-op).
     if not result.already_confirmed:
         try:
-            # earn_points does not commit, so the caller must.
+            # earn_points does not commit, so the caller must. Without this
+            # commit the ledger row is flushed and never persisted, and the
+            # guest silently earns nothing.
             #
             # These are TWO separate commits, not one transaction.
             # confirm_booking has already committed the confirmed status and
-            # the payment row by the time we get here, so the points land in
-            # a second transaction that can fail on its own. Making them
-            # atomic means moving the award inside confirm_booking, which is
-            # a wider change than this PR should make unreviewed. Until then
-            # the except block below logs the loss so it is recoverable.
+            # the payment row by the time we get here, so the points land in a
+            # second transaction that can fail on its own. An earlier version
+            # of this comment claimed the two were atomic; they are not, and
+            # saying so hid the gap. Making them atomic means moving the award
+            # inside confirm_booking, which is a wider change than this PR
+            # should make unreviewed. Until then the except block below logs
+            # the loss so it is at least recoverable.
             earn_points(db, reservation=res)
             db.commit()
         except Exception:
-            # Points are a loyalty perk, not a payment blocker: the charge has
-            # already gone through, so we never fail the request over this.
-            # Roll back so the session is clean for the response — otherwise it
-            # stays in a failed transaction and reading res.id below raises.
+            # Points are a loyalty perk, not a payment blocker.  If the ledger
+            # write fails for any reason (e.g. race condition, constraint hit),
+            # the payment is still confirmed and we swallow the error.
+            # Roll back first: without it the session stays in a failed
+            # transaction and reading res.id below would raise.
             db.rollback()
             # Log it. confirm_booking has already committed, so a failure here
             # means the guest is silently short those points with no record
