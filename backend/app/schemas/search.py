@@ -28,6 +28,7 @@ class HotelSearchParams(BaseModel):
     room_type: Literal["single", "double", "suite"] | None = Field(
         default=None, alias="roomType"
     )
+    amenities: str | None = None
     # Optional point for the distance sort; without it distance is measured
     # from the destination's city centre. Send both or neither.
     lat: float | None = Field(default=None, ge=-90, le=90)

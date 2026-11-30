@@ -46,6 +46,11 @@ def search_hotels(
                 "msg": "Distance sort needs a known city, or lat and lng.",
                 "input": params.sort,
             }])
+    amenity_list = (
+        [a.strip() for a in params.amenities.split(",") if a.strip()]
+        if params.amenities
+        else None
+    )
     results = find_available_hotels(
         db,
         destination=params.destination,
@@ -59,6 +64,7 @@ def search_hotels(
         max_price=params.max_price,
         min_stars=params.min_stars,
         room_type=params.room_type,
+        amenities=amenity_list,
         origin=origin,
     )
     return {"results": results, "sort": params.sort, "limit": params.limit, "offset": params.offset,}
