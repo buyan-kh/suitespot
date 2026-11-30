@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const WOOD_SLAT_BG =
   "https://slats.co/cdn/shop/collections/wood-slat-acoustic-panels-394065.jpg?v=1782954344&width=2048";
 
-const STEPS = ["01", "02", "03"] as const;
+const STEPS = ["01", "02", "03", "04"] as const;
 export type FrameStep = (typeof STEPS)[number];
 
 type ArchitecturalFrameProps = {
@@ -47,7 +47,7 @@ export default function ArchitecturalFrame({
           LIKEHOME · {railLabel} · {step}
         </span>
 
-        {/* Bottom 3-step indicator squares */}
+        {/* Bottom 4-step indicator squares */}
         <div className="relative z-10 flex flex-col items-center gap-2.5">
           {STEPS.map((s) => (
             <span

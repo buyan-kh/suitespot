@@ -314,7 +314,7 @@ function RewardsContent() {
 export default function RewardsPage() {
   return (
     <RequireAuth>
-      <ArchitecturalFrame step="03" railLabel="REWARDS">
+      <ArchitecturalFrame step="04" railLabel="REWARDS">
         <RewardsContent />
       </ArchitecturalFrame>
     </RequireAuth>
