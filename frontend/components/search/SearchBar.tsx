@@ -25,7 +25,29 @@ const addDays = (iso: string, days: number) => {
   return new Date(y, (m || 1) - 1, (d || 1) + days).toLocaleDateString("en-CA");
 };
 const noopSubscribe = () => () => {};
-const demoDestinations = ["Los Angeles", "Miami", "New York", "San Francisco", "San Jose"];
+const demoDestinations = [
+  "Atlanta",
+  "Austin",
+  "Boston",
+  "Chicago",
+  "Denver",
+  "Las Vegas",
+  "Los Angeles",
+  "Miami",
+  "Nashville",
+  "New Orleans",
+  "New York",
+  "Philadelphia",
+  "Portland",
+  "San Antonio",
+  "San Diego",
+  "San Francisco",
+  "San Jose",
+  "Seattle",
+  "Washington",
+];
+const maxDestinationSuggestions = 7;
+
 export default function SearchBar({ defaultValues, onSearch, className }: SearchBarProps) {
   const router = useRouter();
   const destinationId = useId();
@@ -43,10 +65,13 @@ export default function SearchBar({ defaultValues, onSearch, className }: Search
   const minDate = useSyncExternalStore(noopSubscribe, today, () => "");
   const destinationQuery = destination.trim().toLowerCase();
   const suggestions = destinationQuery
-    ? demoDestinations.filter((city) => {
-        const name = city.toLowerCase();
-        return name !== destinationQuery && name.includes(destinationQuery);
-      })
+    ? demoDestinations
+        .filter((city) => city.toLowerCase() !== destinationQuery && city.toLowerCase().includes(destinationQuery))
+        .sort((first, second) =>
+          Number(second.toLowerCase().startsWith(destinationQuery)) -
+          Number(first.toLowerCase().startsWith(destinationQuery))
+        )
+        .slice(0, maxDestinationSuggestions)
     : [];
   const suggestionsOpen = showSuggestions && suggestions.length > 0;
   const suggestionsId = `${destinationId}-suggestions`;
