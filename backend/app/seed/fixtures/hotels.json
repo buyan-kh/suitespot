@@ -404,5 +404,423 @@
       {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 229, "max_guests": 2},
       {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 324, "max_guests": 4}
     ]
+  },
+  {
+    "name": "Hotel Abri",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/769361407.",
+    "address": "127 Ellis Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.7851927,
+    "longitude": -122.4083668,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Handlery Union Square Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/2499498547.",
+    "address": "351 Geary Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.7871536,
+    "longitude": -122.4090794,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The St. Regis San Francisco",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/3455075367.",
+    "address": "125 3rd Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94103",
+    "latitude": 37.7860572,
+    "longitude": -122.401381,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Beacon Grand",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/32863429.",
+    "address": "450 Powell Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.788965,
+    "longitude": -122.40815,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Grand Hyatt San Francisco",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/32863494.",
+    "address": "345 Stockton Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94108",
+    "latitude": 37.789117,
+    "longitude": -122.407239,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 219, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 314, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "San Francisco Proper Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/32864990.",
+    "address": "1100 Market Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": null,
+    "latitude": 37.78094,
+    "longitude": -122.412419,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 229, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 324, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "San Francisco Marriott Union Square",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/32946774.",
+    "address": "480 Sutter Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94108",
+    "latitude": 37.789463,
+    "longitude": -122.408315,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Nikko San Francisco",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/50832129.",
+    "address": "222 Mason Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.785812,
+    "longitude": -122.409181,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Clift Royal Sonesta San Francisco",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/71504442.",
+    "address": "495 Geary Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.786706,
+    "longitude": -122.411085,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Marker Union Square San Francisco",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/71504453.",
+    "address": "501 Geary Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.786592,
+    "longitude": -122.411843,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Clancy, Autograph Collection",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/112774492.",
+    "address": "299 2nd Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94105",
+    "latitude": 37.785989,
+    "longitude": -122.39676,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 219, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 314, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt Regency San Francisco Downtown SOMA",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/118480404.",
+    "address": "50 3rd Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94103",
+    "latitude": 37.786566,
+    "longitude": -122.403149,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 229, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 324, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Galleria Park Hotel",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/132125160.",
+    "address": "191 Sutter Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94104",
+    "latitude": 37.789599,
+    "longitude": -122.403477,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Westin St. Francis",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/332378158.",
+    "address": "335 Powell Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.787724,
+    "longitude": -122.409039,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hilton San Francisco Union Square",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/700791868.",
+    "address": "333 O'Farrell Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "94102",
+    "latitude": 37.785627,
+    "longitude": -122.41062,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hotel Clariana",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/node/4824007621.",
+    "address": "100 East Santa Clara Street",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95113",
+    "latitude": 37.3370316,
+    "longitude": -121.8881026,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "San Jose Marriott",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/37918472.",
+    "address": "301 South Market Street",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95113",
+    "latitude": 37.330324,
+    "longitude": -121.888438,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hilton San Jose",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/37918597.",
+    "address": "300 Almaden Boulevard",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95110",
+    "latitude": 37.329404,
+    "longitude": -121.890715,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 169, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 264, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Hyatt Place San Jose/Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/39018176.",
+    "address": "282 Almaden Boulevard",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95113",
+    "latitude": 37.330051,
+    "longitude": -121.891222,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 159, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 254, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "The Westin San Jose",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/way/39020075.",
+    "address": "302 South Market Street",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95113",
+    "latitude": 37.330874,
+    "longitude": -121.887585,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 189, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 284, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Signia by Hilton San Jose",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/relation/7325175.",
+    "address": "170 South Market Street",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95113",
+    "latitude": 37.332809,
+    "longitude": -121.8895,
+    "star_rating": 4,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 199, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 294, "max_guests": 4}
+    ]
+  },
+  {
+    "name": "Four Points by Sheraton San Jose Downtown",
+    "description": "SuiteSpot ratings, amenities, room availability, and rates are simulated for this demo. Location data © OpenStreetMap contributors (ODbL), www.openstreetmap.org/copyright. Source: www.openstreetmap.org/relation/13363041.",
+    "address": "211 South 1st Street",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "zip_code": "95113",
+    "latitude": 37.332073,
+    "longitude": -121.887982,
+    "star_rating": 3,
+    "amenities": [
+      "Restaurant"
+    ],
+    "rooms": [
+      {"room_number": "DEMO-101", "room_type": "double", "price_per_night": 129, "max_guests": 2},
+      {"room_number": "DEMO-201", "room_type": "suite", "price_per_night": 224, "max_guests": 4}
+    ]
   }
 ]
