@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore, useRef, useEffect } from "react";
+import { useState, useSyncExternalStore, useRef, useEffect, useId, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, Calendar, Users, ArrowUpRight, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,10 +21,14 @@ type SearchBarProps = {
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const noopSubscribe = () => () => {};
+const demoDestinations = ["Los Angeles", "Miami", "New York", "San Francisco", "San Jose"];
 
 export default function SearchBar({ defaultValues, onSearch, className }: SearchBarProps) {
   const router = useRouter();
+  const destinationId = useId();
   const [destination, setDestination] = useState(defaultValues?.destination ?? "");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [checkIn, setCheckIn] = useState(defaultValues?.checkIn ?? "2026-11-21");
   const [checkOut, setCheckOut] = useState(defaultValues?.checkOut ?? "2026-11-24");
   const [adults, setAdults] = useState(defaultValues?.adults ?? 2);
@@ -34,6 +38,42 @@ export default function SearchBar({ defaultValues, onSearch, className }: Search
   const guestRef = useRef<HTMLDivElement>(null);
 
   const minDate = useSyncExternalStore(noopSubscribe, today, () => "");
+  const destinationQuery = destination.trim().toLowerCase();
+  const suggestions = destinationQuery
+    ? demoDestinations.filter((city) => {
+        const name = city.toLowerCase();
+        return name !== destinationQuery && name.includes(destinationQuery);
+      })
+    : [];
+  const suggestionsOpen = showSuggestions && suggestions.length > 0;
+  const suggestionsId = `${destinationId}-suggestions`;
+
+  function closeSuggestions() {
+    setShowSuggestions(false);
+    setActiveSuggestion(-1);
+  }
+
+  function selectDestination(city: string) {
+    setDestination(city);
+    closeSuggestions();
+  }
+
+  function handleDestinationKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+
+    if (event.key === "Escape" && suggestionsOpen) {
+      event.preventDefault();
+      closeSuggestions();
+    } else if (event.key === "Enter" && suggestionsOpen && activeSuggestion >= 0) {
+      event.preventDefault();
+      selectDestination(suggestions[activeSuggestion]);
+    } else if (suggestions.length > 0 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      setShowSuggestions(true);
+      const next = event.key === "ArrowDown" ? activeSuggestion + 1 : activeSuggestion - 1;
+      setActiveSuggestion(next < 0 ? suggestions.length - 1 : next % suggestions.length);
+    }
+  }
 
   // Close guest dropdown on outside click
   useEffect(() => {
@@ -48,6 +88,7 @@ export default function SearchBar({ defaultValues, onSearch, className }: Search
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    closeSuggestions();
     const cleanDestination = destination.trim();
     if (onSearch) {
       onSearch({ destination: cleanDestination, checkIn, checkOut, adults, children });
@@ -80,18 +121,56 @@ export default function SearchBar({ defaultValues, onSearch, className }: Search
         {/* 1. DESTINATION */}
         <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-line pb-3 md:pb-0 md:pr-4 flex items-center gap-3">
           <MapPin className="w-5 h-5 text-ink shrink-0" />
-          <div className="w-full">
-            <label htmlFor="destination" className="block text-[10px] font-bold tracking-wider text-muted uppercase">
+          <div className="relative w-full">
+            <label htmlFor={destinationId} className="block text-[10px] font-bold tracking-wider text-muted uppercase">
               WHERE TO?
             </label>
             <input 
-              id="destination"
+              id={destinationId}
               type="text" 
               value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+              role="combobox"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={suggestionsOpen}
+              aria-controls={suggestionsOpen ? suggestionsId : undefined}
+              aria-activedescendant={suggestionsOpen && activeSuggestion >= 0 ? `${suggestionsId}-${activeSuggestion}` : undefined}
+              onFocus={() => setShowSuggestions(true)}
+              onBlur={closeSuggestions}
+              onChange={(e) => {
+                setDestination(e.target.value);
+                setShowSuggestions(true);
+                setActiveSuggestion(-1);
+              }}
+              onKeyDown={handleDestinationKeyDown}
               placeholder="City, region or hotel" 
               className="w-full text-sm font-semibold text-ink focus:outline-none placeholder-muted bg-transparent mt-0.5"
             />
+            {suggestionsOpen && (
+              <ul
+                id={suggestionsId}
+                role="listbox"
+                aria-label="Suggested destinations"
+                className="absolute left-0 top-full z-50 mt-2 w-full min-w-40 rounded-card border border-line bg-surface py-1 shadow-lg"
+              >
+                {suggestions.map((city, index) => (
+                  <li
+                    key={city}
+                    id={`${suggestionsId}-${index}`}
+                    role="option"
+                    aria-selected={index === activeSuggestion}
+                    className={cn(
+                      "cursor-pointer px-3 py-2 text-sm text-ink hover:bg-surface-muted",
+                      index === activeSuggestion && "bg-surface-muted"
+                    )}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => selectDestination(city)}
+                  >
+                    {city}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
