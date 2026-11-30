@@ -53,7 +53,9 @@ def load_fixtures(db: Session, fixtures_dir: Path = FIXTURES_DIR) -> dict[str, i
             created["hotels"] += 1
         else:
             # Hotels seeded before coordinates existed get them filled in.
-            for field in ("latitude", "longitude"):
+            for field in ("latitude", "longitude", "image_url"):
+                if data.get(field) is not None:
+                    setattr(hotel, field, data[field])
                 if getattr(hotel, field) is None and data.get(field) is not None:
                     setattr(hotel, field, data[field])
 
